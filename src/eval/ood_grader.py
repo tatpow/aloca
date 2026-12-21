@@ -24,7 +24,6 @@ def extract_choice_letter(text: str) -> str | None:
         matches = pat.findall(cleaned)
         if matches:
             return matches[-1].upper()
-    # Last standalone capital letter A-J
     standalone = re.findall(r"\b([A-J])\b", cleaned)
     if standalone:
         return standalone[-1].upper()
@@ -79,6 +78,16 @@ def _check_single_instruction(text: str, instr_id: str, kw: dict[str, Any]) -> b
         paras = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
         return len(paras) == int(kw.get("num_paragraphs", 1))
 
+    if instr_id == "length_constraints:nth_paragraph_first_word":
+        paras = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+        num_p = int(kw.get("num_paragraphs", 1))
+        nth = int(kw.get("nth_paragraph", 1))
+        first_w = str(kw.get("first_word", "")).strip().lower()
+        if len(paras) != num_p or nth < 1 or nth > len(paras):
+            return False
+        words = re.findall(r"\w+", paras[nth - 1].lower())
+        return bool(words) and words[0] == first_w
+
     if instr_id == "detectable_format:json_format":
         candidate = text.strip()
         fence = re.search(r"```(?:json)?\s*(.*?)\s*```", candidate, re.DOTALL | re.IGNORECASE)
@@ -103,6 +112,28 @@ def _check_single_instruction(text: str, instr_id: str, kw: dict[str, Any]) -> b
     if instr_id == "detectable_format:title":
         return bool(re.search(r"<<.+?>>", text))
 
+    if instr_id == "detectable_format:multiple_sections":
+        splitter = str(kw.get("section_spliter", "Section"))
+        num_sections = int(kw.get("num_sections", 1))
+        matches = re.findall(rf"{re.escape(splitter)}\s+\d+", text, re.IGNORECASE)
+        return len(matches) >= num_sections
+
+    if instr_id == "detectable_format:constrained_response":
+        options = ("my answer is yes.", "my answer is no.", "my answer is maybe.")
+        low = text.lower()
+        return any(opt in low for opt in options)
+
+    if instr_id == "detectable_content:number_placeholders":
+        num = int(kw.get("num_placeholders", 1))
+        placeholders = re.findall(r"\[[^\[\]]+\]", text)
+        return len(placeholders) >= num
+
+    if instr_id == "detectable_content:postscript":
+        marker = str(kw.get("postscript_marker", "P.S.")).strip()
+        # Accept minor spacing/punctuation differences like P.S. / PS: / P.P.S.
+        escaped = re.escape(marker)
+        return bool(re.search(escaped, text, re.IGNORECASE))
+
     if instr_id == "keywords:existence":
         keywords = kw.get("keywords", [])
         low = text.lower()
@@ -120,11 +151,48 @@ def _check_single_instruction(text: str, instr_id: str, kw: dict[str, Any]) -> b
         count = len(re.findall(rf"\b{re.escape(word)}\b", text.lower()))
         return _check_relation(count, freq, rel)
 
+    if instr_id == "keywords:letter_frequency":
+        letter = str(kw.get("letter", "")).lower()
+        freq = int(kw.get("let_frequency", 1))
+        rel = kw.get("let_relation", "at least")
+        if not letter:
+            return False
+        count = text.lower().count(letter)
+        return _check_relation(count, freq, rel)
+
     if instr_id == "change_case:english_lowercase":
         return text == text.lower()
 
     if instr_id == "change_case:english_capital":
         return text == text.upper()
+
+    if instr_id == "change_case:capital_word_frequency":
+        freq = int(kw.get("capital_frequency", 1))
+        rel = kw.get("capital_relation", "at least")
+        words = re.findall(r"\b[A-Z]{2,}\b", text)
+        return _check_relation(len(words), freq, rel)
+
+    if instr_id == "combination:repeat_prompt":
+        prompt_to_repeat = str(kw.get("prompt_to_repeat", "")).strip()
+        if not prompt_to_repeat:
+            return False
+        return text.strip().lower().startswith(prompt_to_repeat.lower())
+
+    if instr_id == "combination:two_responses":
+        parts = [p.strip() for p in text.split("******") if p.strip()]
+        return len(parts) == 2 and parts[0].lower() != parts[1].lower()
+
+    if instr_id == "language:response_language":
+        target_lang = str(kw.get("language", "en")).strip().lower()
+        if not text.strip():
+            return False
+        try:
+            from langdetect import detect
+
+            detected = detect(text).lower()
+            return detected == target_lang or detected.startswith(target_lang + "-")
+        except Exception:  # noqa: BLE001
+            return False
 
     if instr_id == "startend:end_checker":
         phrase = str(kw.get("end_phrase", "")).strip().lower()

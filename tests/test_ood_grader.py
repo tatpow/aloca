@@ -40,3 +40,38 @@ def test_grade_instruction_following_supported_and_unsupported() -> None:
     )
     assert unknown["fully_covered"] is False
     assert unknown["unsupported_rules"] == ["custom:unimplemented_rule"]
+
+
+def test_ifeval_extended_rules() -> None:
+    assert (
+        grade_instruction_following(
+            "Option A is nice\n******\nOption B is better",
+            ["combination:two_responses"],
+            [{}],
+        )["passed"]
+        == 1
+    )
+    assert (
+        grade_instruction_following(
+            "My answer is yes.",
+            ["detectable_format:constrained_response"],
+            [{}],
+        )["passed"]
+        == 1
+    )
+    assert (
+        grade_instruction_following(
+            "Hello [NAME] and [DATE].\nP.S. Call me.",
+            ["detectable_content:number_placeholders", "detectable_content:postscript"],
+            [{"num_placeholders": 2}, {"postscript_marker": "P.S."}],
+        )["passed"]
+        == 1
+    )
+    assert (
+        grade_instruction_following(
+            "This is a clear English sentence written for language verification testing.",
+            ["language:response_language"],
+            [{"language": "en"}],
+        )["passed"]
+        == 1
+    )

@@ -183,6 +183,7 @@ def grade_bfcl_single_turn(
         return {"passed": 0, "parsed_calls": calls, "error": "missing_ground_truth"}
 
     from bfcl_eval.constants.enums import Language
+    from bfcl_eval.constants.model_config import MODEL_CONFIG_MAPPING
     from bfcl_eval.eval_checker.ast_eval.ast_checker import ast_checker
 
     if "java" in test_category and "javascript" not in test_category:
@@ -192,13 +193,22 @@ def grade_bfcl_single_turn(
     else:
         lang = Language.PYTHON
 
+    safe_model_name = model_name
+    if safe_model_name not in MODEL_CONFIG_MAPPING:
+        for fallback in ("Qwen/Qwen3-4B", "Qwen/Qwen2.5-7B-Instruct", "Qwen/Qwen2.5-3B-Instruct"):
+            if fallback in MODEL_CONFIG_MAPPING:
+                safe_model_name = fallback
+                break
+        else:
+            safe_model_name = next(iter(MODEL_CONFIG_MAPPING.keys()))
+
     result = ast_checker(
         func_description=func_descriptions,
         model_output=calls,
         possible_answer=possible_answer,
         language=lang,
         test_category=test_category,
-        model_name=model_name,
+        model_name=safe_model_name,
     )
     valid = bool(result.get("valid", False))
     return {

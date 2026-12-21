@@ -26,6 +26,7 @@ checkpoints/
 *.gguf
 *.ckpt
 
-# Temporary results (keep results/*.json trackable)
+# Temporary results and raw per-sample predictions (keep results/*.json summaries trackable)
+results/preds/
 results/*.tmp
 *.tmp
