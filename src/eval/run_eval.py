@@ -26,7 +26,9 @@ from src.profiling.resources import ResourceTracker, save_run_log
 SLICE_SPECS: dict[str, tuple[Path, int]] = {
     "bird_mini_dev": (Path("data/processed/bird_sql/test_mini_dev.jsonl"), 256),
     "bird_dev": (Path("data/processed/bird_sql/test_dev.jsonl"), 256),
+    "bird_dev_330": (Path("data/processed/eval_subsets/bird_dev_330.jsonl"), 256),
     "bfcl_single_turn": (Path("data/processed/bfcl_tools/test_single_turn.jsonl"), 256),
+    "bfcl_single_turn_strat": (Path("data/processed/eval_subsets/bfcl_single_turn_strat.jsonl"), 256),
     "mmlu_pro_420": (Path("data/processed/ood/test_mmlu_pro_420.jsonl"), 512),
     "ifeval": (Path("data/processed/ood/test_ifeval.jsonl"), 512),
     "mixed_a": (Path("data/processed/mixed/mixed_a.jsonl"), 256),
@@ -96,13 +98,13 @@ def _format_prompt(tokenizer: Any, system_prompt: str, user_prompt: str, enable_
 
 
 def _grade_sample(slice_name: str, row: dict[str, Any], pred_text: str, model_name: str) -> dict[str, Any]:
-    if slice_name in {"bird_mini_dev", "bird_dev"}:
+    if slice_name in {"bird_mini_dev", "bird_dev", "bird_dev_330"}:
         return grade_bird_sql(
             db_path=Path(row["metadata"]["db_path"]),
             pred_text=pred_text,
             gold_sql=str(row["reference"]),
         )
-    if slice_name == "bfcl_single_turn":
+    if slice_name in {"bfcl_single_turn", "bfcl_single_turn_strat"}:
         return grade_bfcl_single_turn(
             model_output=pred_text,
             func_descriptions=row["metadata"]["functions"],
