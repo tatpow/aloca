@@ -26,6 +26,10 @@ quant = [
     "bitsandbytes>=0.45.0",
 ]
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
 # Note: Install PyTorch explicitly for your target CUDA toolkit before installing
 # project dependencies. For RTX 50-series (Blackwell, sm_120+) GPUs, use CUDA 12.8+
 # wheels (e.g., cu128):

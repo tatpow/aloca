@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-21T13:12:18.739026+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "73f49f07c62d2db47d2059c32d5d28fc84413dbc",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "overall_passed": true,
+  "total_violations": 0,
+  "bird_sql": {
+    "passed": true,
+    "violations": 0,
+    "db_counts": {
+      "train": 57,
+      "route": 11,
+      "test_dev": 11,
+      "test_mini_dev": 11
+    },
+    "sample_counts": {
+      "train": 5210,
+      "route": 1004,
+      "test_dev": 1534,
+      "test_mini_dev": 500
+    },
+    "overlaps": {
+      "train_vs_route": [],
+      "train_vs_test_dev": [],
+      "train_vs_test_mini_dev": [],
+      "route_vs_test_dev": [],
+      "route_vs_test_mini_dev": []
+    }
+  },
+  "bfcl_tools": {
+    "passed": true,
+    "violations": 0,
+    "sample_counts": {
+      "train": 10124,
+      "route": 2444,
+      "test_single_turn": 3641,
+      "test_multi_turn": 800
+    },
+    "overlaps": {
+      "train_vs_route_clusters": [],
+      "train_vs_test_functions": [],
+      "route_vs_test_functions": []
+    }
+  },
+  "ood_and_mixed": {
+    "passed": true,
+    "violations": 0,
+    "overlaps": {
+      "route_ood_vs_test_mmlu_pro": [],
+      "mixed_vs_bird_train_dbs": [],
+      "mixed_vs_bird_route_dbs": []
+    }
+  }
+}
