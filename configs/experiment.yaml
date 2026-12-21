@@ -1,0 +1,96 @@
+# Aloca Experiment Configuration (Stage 0 Complete — Finalized Core Setup)
+
+project_name: "Aloca"
+
+hardware:
+  os_runtime: "Native Windows 11 (no Docker/WSL2 overhead)"
+  gpu_model: "NVIDIA GeForce RTX 5060 Ti 16GB"
+  ram_gb: 32
+  storage_type: "NVMe SSD"
+  vram_budgets_gb: [4, 6, 8, 12, 16]
+  vram_budget_enforcement: "torch.cuda.set_per_process_memory_fraction + per-PID NVML memory tracking (isolates Python process from background OS apps)"
+  nvidia_sysmem_fallback: "disabled (recommended in NVIDIA Control Panel)"
+
+models:
+  small_worker_base: "Qwen/Qwen3.5-4B"
+  large_mono_baseline: "Qwen/Qwen3.5-9B"
+  # Separate stretch experiment to test ultra-small 2B specialization ceiling and the 4 GB VRAM budget
+  stretch_small_base: "Qwen/Qwen3.5-2B"
+  # Non-Thinking baseline for this paper; Thinking-mode study deferred to potential follow-up paper
+  enable_thinking: false
+  precision_h1: "bf16"
+  precision_h2:
+    - "4-bit NF4 (bitsandbytes)"
+    - "8-bit (optional)"
+    - "GGUF Q4_K_M (llama.cpp, phase 2)"
+  architecture_guards:
+    exclude_vision_encoder: true
+    # Covers both Gated DeltaNet and Gated Attention linear projections in Qwen3.5
+    inspect_hybrid_layers_via_named_modules: true
+
+tasks_stage_1:
+  skill_1:
+    name: "Text-to-SQL (BIRD-SQL)"
+    train_source: "birdsql/bird23-train-filtered (58 DBs -> LoRA train, 11 DBs -> route; exclude formula_1 if combining with Spider)"
+    test_sets:
+      - "BIRD-dev (1534 tasks, 11 unseen DBs)"
+      - "BIRD Mini-Dev 2026 (500 tasks)"
+    split_group_key: "db_id"
+    grader: "SQLite Execution Accuracy (read-only, binary 1/0)"
+  skill_2:
+    name: "Function Calling / Tool Use (BFCL-V4 Offline Core)"
+    train_sources:
+      - "Salesforce/xlam-function-calling-60k"
+      - "Team-ACE/ToolACE"
+      - "nvidia/When2Call"
+      - "APIGen-MT"
+    test_sets:
+      - "BFCL-V4 Single-Turn AST (3641)"
+      - "BFCL-V4 Multi-Turn Stateful (800)"
+    excluded_online_slices:
+      - "BFCL web_search (200)"
+    split_group_key: "api_family_cluster (strictly disjoint from BFCL-V4 schemas)"
+    grader: "bfcl-eval (Python AST + local stateful backends, binary 1/0)"
+  ood_control:
+    sets:
+      - "IFBench (300)"
+      - "Stratified MMLU-Pro-420 (30 per 14 subjects)"
+      - "IFEval (541 format canary)"
+    target_route_class: 0
+  mixed_eval:
+    mixed_a: "150-180 lexically overlapping single-goal queries (isolates router accuracy)"
+    mixed_b: "100-120 compositional execute_readonly_sql(db_id, query, output_format) tasks (joint AST x SQLite EX binary 1/0; measures k=1 ceiling)"
+
+stage_2_expansion:
+  scale_k_skills: [2, 3, 4]
+  candidate_additional_skills:
+    - "Structured Extraction (ScrapeGraphAI-100k -> StructEval-T)"
+    - "Formal Logic (SynLogic)"
+    - "Python Coding (LiveCodeBench/MBPP+)"
+
+runtime_and_scope:
+  inference_engine: "PyTorch+PEFT (Phase 1, native Windows 11); llama.cpp optional for GGUF 4-8GB / cold-load (Phase 2)"
+  mixed_policy_v1: "single_adapter_or_base"
+  target_venue_primary: "arXiv + TMLR"
+  author_affiliation_mode: "Independent Researcher"
+  target_venue_alternatives:
+    - "AI Journey Science (Doklady Mathematics)"
+    - "Discrete and Continuous Models and Applied Computational Science (RUDN)"
+  dual_submission_rule: "arXiv preprint + strictly one peer-reviewed archival venue"
+
+repositories:
+  research_repo: "https://github.com/tatpow/aloca"
+  product_org: "https://github.com/locateam"
+  author_handle: "tatpow"
+
+naming:
+  scientific_framework: "ALOCA (Adaptive Local Conditional Adapters)"
+  product_mascot_candidate: "Manul (used for LocaTeam released weights/UI only if empirical results confirm effectiveness)"
+
+experiment_controls:
+  scientific_stance: "neutral_empirical_evaluation (positive advantage OR negative/boundary result are equally valid scientific outcomes)"
+  seeds: [42, 123, 456]
+  anti_leakage:
+    split_protocol: "group_disjoint_train_route_test"
+    forbid_external_hf_adapters_in_main_eval: true
+    allow_external_hf_adapters_for_ssd_stress_test_and_phase3: true

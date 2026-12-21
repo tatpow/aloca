@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & env files
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Raw data, processed splits, downloaded weights, checkpoints, and binary artifacts
+data/raw/
+data/processed/
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.ckpt
+
+# Temporary results (keep results/*.json trackable)
+results/*.tmp
+*.tmp

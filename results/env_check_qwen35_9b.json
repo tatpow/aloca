@@ -1,0 +1,135 @@
+{
+  "system": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.14",
+    "python_executable": "D:\\Projects\\Aloca\\.venv\\Scripts\\python.exe",
+    "cpu_logical_cores": 12,
+    "ram": {
+      "total_gib": 31.6,
+      "available_gib": 20.66,
+      "memory_load_pct": 34
+    },
+    "disk": {
+      "path": "D:\\Projects\\Aloca",
+      "total_gib": 953.85,
+      "free_gib": 314.85
+    },
+    "git": {
+      "available": true,
+      "version": "git version 2.55.0.windows.5",
+      "status": "not a git repo",
+      "commit": null
+    }
+  },
+  "gpu": {
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA GeForce RTX 5060 Ti",
+        "memory_total": "16311 MiB",
+        "driver_version": "621.24"
+      }
+    ],
+    "torch_cuda": {
+      "torch_installed": true,
+      "torch_version": "2.11.0+cu128",
+      "cuda_build": "12.8",
+      "cuda_available": true,
+      "bf16_supported": true,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "total_vram_gib": 15.9,
+          "compute_capability": "12.0",
+          "major": 12,
+          "minor": 0
+        }
+      ]
+    },
+    "warnings": []
+  },
+  "ml_stack": {
+    "torch": {
+      "installed": true,
+      "version": "2.11.0+cu128"
+    },
+    "transformers": {
+      "installed": true,
+      "version": "5.27.1"
+    },
+    "peft": {
+      "installed": true,
+      "version": "0.22.0"
+    },
+    "trl": {
+      "installed": true,
+      "version": "1.20.0"
+    },
+    "datasets": {
+      "installed": true,
+      "version": "5.2.0"
+    },
+    "accelerate": {
+      "installed": true,
+      "version": "1.16.0"
+    },
+    "bitsandbytes": {
+      "installed": true,
+      "version": "0.51.0"
+    },
+    "scikit-learn": {
+      "installed": true,
+      "version": "1.10.0"
+    },
+    "PyYAML": {
+      "installed": true,
+      "version": "6.0.5"
+    },
+    "duckdb": {
+      "installed": true,
+      "version": "2.0.1"
+    },
+    "nvidia-ml-py": {
+      "installed": true,
+      "version": "13.620.70"
+    },
+    "pytest": {
+      "installed": true,
+      "version": "9.2.0"
+    }
+  },
+  "model_inspection": {
+    "repo_id": "Qwen/Qwen3.5-9B",
+    "model_type": "qwen3_5",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "loader_used": "AutoModelForCausalLM",
+    "vision_prefixes_detected": [],
+    "vision_linear_count": 0,
+    "text_linear_count": 249,
+    "text_linear_leaf_names": [
+      "down_proj",
+      "gate_proj",
+      "in_proj_a",
+      "in_proj_b",
+      "in_proj_qkv",
+      "in_proj_z",
+      "k_proj",
+      "lm_head",
+      "o_proj",
+      "out_proj",
+      "q_proj",
+      "up_proj",
+      "v_proj"
+    ],
+    "hybrid_or_gating_leaf_hints": [
+      "gate_proj",
+      "in_proj_a",
+      "in_proj_b",
+      "in_proj_qkv",
+      "in_proj_z",
+      "out_proj"
+    ]
+  }
+}
