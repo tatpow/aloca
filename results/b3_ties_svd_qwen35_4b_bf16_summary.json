@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T09:31:40.731677+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "4ad6f9c6126de415055ec4b0d16909f5353a2ddd",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_id": "b3_ties_svd_qwen35_4b_bf16",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "load_in_4bit": false,
+  "adapter_path": "checkpoints/b3_ties_svd_s42",
+  "enable_thinking": false,
+  "batch_size": 4,
+  "limit": null,
+  "model_load_s": 13.42,
+  "vram": {
+    "peak_torch_allocated_mb": 11796.92,
+    "peak_torch_reserved_mb": 12856.0,
+    "peak_process_nvml_mb": 0.0
+  },
+  "slices": {
+    "bird_dev_330": {
+      "n": 330,
+      "passed": 120,
+      "accuracy": 0.3636,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 2250,
+      "elapsed_s_this_run": 268.87,
+      "tok_per_sec": 8.37,
+      "sec_per_sample": 0.815
+    },
+    "bfcl_single_turn_strat": {
+      "n": 556,
+      "passed": 402,
+      "accuracy": 0.723,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 33141,
+      "elapsed_s_this_run": 1128.4,
+      "tok_per_sec": 29.37,
+      "sec_per_sample": 2.03
+    },
+    "mixed_b": {
+      "n": 120,
+      "passed": 35,
+      "accuracy": 0.2917,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 7407,
+      "elapsed_s_this_run": 384.3,
+      "tok_per_sec": 19.27,
+      "sec_per_sample": 3.203,
+      "ast_accuracy": 0.7083,
+      "sql_accuracy": 0.2917
+    },
+    "ifeval_200": {
+      "n": 200,
+      "passed": 147,
+      "accuracy": 0.735,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 45844,
+      "elapsed_s_this_run": 1478.8,
+      "tok_per_sec": 31.0,
+      "sec_per_sample": 7.394
+    },
+    "mmlu_pro_140": {
+      "n": 140,
+      "passed": 76,
+      "accuracy": 0.5429,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 53643,
+      "elapsed_s_this_run": 1217.57,
+      "tok_per_sec": 44.06,
+      "sec_per_sample": 8.697
+    }
+  }
+}

@@ -30,12 +30,15 @@ SLICE_SPECS: dict[str, tuple[Path, int]] = {
     "bfcl_single_turn": (Path("data/processed/bfcl_tools/test_single_turn.jsonl"), 256),
     "bfcl_single_turn_strat": (Path("data/processed/eval_subsets/bfcl_single_turn_strat.jsonl"), 256),
     "mmlu_pro_420": (Path("data/processed/ood/test_mmlu_pro_420.jsonl"), 512),
+    "mmlu_pro_140": (Path("data/processed/eval_subsets/mmlu_pro_140.jsonl"), 512),
     "ifeval": (Path("data/processed/ood/test_ifeval.jsonl"), 512),
+    "ifeval_200": (Path("data/processed/eval_subsets/ifeval_200.jsonl"), 512),
     "mixed_a": (Path("data/processed/mixed/mixed_a.jsonl"), 256),
     "mixed_b": (Path("data/processed/mixed/mixed_b.jsonl"), 256),
 }
 
 PREDS_ROOT = Path("results/preds")
+MAX_BATCH_CHARS = 14000
 
 
 def load_model_and_tokenizer(
@@ -112,9 +115,9 @@ def _grade_sample(slice_name: str, row: dict[str, Any], pred_text: str, model_na
             test_category=row["metadata"]["test_category"],
             model_name=model_name,
         )
-    if slice_name == "mmlu_pro_420":
+    if slice_name in {"mmlu_pro_420", "mmlu_pro_140"}:
         return grade_mmlu_pro(model_output=pred_text, gold_letter=str(row["reference"]))
-    if slice_name == "ifeval":
+    if slice_name in {"ifeval", "ifeval_200"}:
         ref = row["reference"]
         return grade_instruction_following(
             model_output=pred_text,
@@ -242,58 +245,75 @@ def run_eval(
             with pred_path.open("a", encoding="utf-8") as fh, ResourceTracker(device=0) as slice_tr:
                 for start in range(0, len(todo), batch_size):
                     batch = todo[start : start + batch_size]
-                    prompts = [
-                        _format_prompt(
-                            tokenizer=tokenizer,
-                            system_prompt=str(r.get("system_prompt", "")),
-                            user_prompt=str(r["prompt"]),
-                            enable_thinking=enable_thinking,
-                        )
-                        for r in batch
-                    ]
-                    inputs = tokenizer(
-                        prompts,
-                        return_tensors="pt",
-                        padding=True,
-                        truncation=True,
-                        max_length=4096,
-                    ).to("cuda:0")
-                    input_len = inputs["input_ids"].shape[1]
-
-                    with torch.inference_mode():
-                        outputs = model.generate(
-                            **inputs,
-                            max_new_tokens=max_new_tokens,
-                            do_sample=False,
-                            temperature=None,
-                            top_p=None,
-                            top_k=None,
-                            pad_token_id=tokenizer.pad_token_id,
-                            eos_token_id=tokenizer.eos_token_id,
+                    max_prompt_len = max(len(str(r.get("prompt", ""))) for r in batch)
+                    if len(batch) > 1:
+                        sub_bs = max(1, min(len(batch), MAX_BATCH_CHARS // max(1, max_prompt_len)))
+                    else:
+                        sub_bs = 1
+                    sub_batches = [batch[i : i + sub_bs] for i in range(0, len(batch), sub_bs)]
+                    if sub_bs < len(batch):
+                        print(
+                            f"  [{slice_name}] Batch max_len={max_prompt_len} chars; "
+                            f"capping sub_bs={sub_bs} (budget={MAX_BATCH_CHARS})",
+                            flush=True,
                         )
 
-                    for idx, row in enumerate(batch):
-                        gen_ids = outputs[idx, input_len:]
-                        # Strip trailing pad tokens for accurate generated-token count
-                        non_pad = (gen_ids != tokenizer.pad_token_id).sum().item()
-                        total_new_tokens += int(non_pad)
-                        pred_text = tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
-                        grade = _grade_sample(slice_name, row, pred_text, model_name=model_id)
-                        rec: dict[str, Any] = {
-                            "id": str(row["id"]),
-                            "passed": int(grade["passed"]),
-                            "error": grade.get("error"),
-                            "gen_tokens": int(non_pad),
-                            "pred_text": pred_text,
-                        }
-                        if "ast_passed" in grade:
-                            rec["ast_passed"] = int(grade["ast_passed"])
-                            rec["sql_passed"] = int(grade["sql_passed"])
-                        if slice_name == "mixed_a":
-                            rec["true_skill"] = row["metadata"]["true_skill"]
-                        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                        done_rows.append(rec)
-                    fh.flush()
+                    for sub_batch in sub_batches:
+                        prompts = [
+                            _format_prompt(
+                                tokenizer=tokenizer,
+                                system_prompt=str(r.get("system_prompt", "")),
+                                user_prompt=str(r["prompt"]),
+                                enable_thinking=enable_thinking,
+                            )
+                            for r in sub_batch
+                        ]
+                        inputs = tokenizer(
+                            prompts,
+                            return_tensors="pt",
+                            padding=True,
+                            truncation=True,
+                            max_length=4096,
+                        ).to("cuda:0")
+                        input_len = inputs["input_ids"].shape[1]
+
+                        with torch.inference_mode():
+                            outputs = model.generate(
+                                **inputs,
+                                max_new_tokens=max_new_tokens,
+                                do_sample=False,
+                                temperature=None,
+                                top_p=None,
+                                top_k=None,
+                                pad_token_id=tokenizer.pad_token_id,
+                                eos_token_id=tokenizer.eos_token_id,
+                            )
+
+                        for idx, row in enumerate(sub_batch):
+                            gen_ids = outputs[idx, input_len:]
+                            # Strip trailing pad tokens for accurate generated-token count
+                            non_pad = (gen_ids != tokenizer.pad_token_id).sum().item()
+                            total_new_tokens += int(non_pad)
+                            pred_text = tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
+                            grade = _grade_sample(slice_name, row, pred_text, model_name=model_id)
+                            rec: dict[str, Any] = {
+                                "id": str(row["id"]),
+                                "passed": int(grade["passed"]),
+                                "error": grade.get("error"),
+                                "gen_tokens": int(non_pad),
+                                "pred_text": pred_text,
+                            }
+                            if "ast_passed" in grade:
+                                rec["ast_passed"] = int(grade["ast_passed"])
+                                rec["sql_passed"] = int(grade["sql_passed"])
+                            if slice_name == "mixed_a":
+                                rec["true_skill"] = row["metadata"]["true_skill"]
+                            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                            done_rows.append(rec)
+                        fh.flush()
+                        del inputs, outputs
+                        if sub_bs < len(batch) or max_prompt_len > 3500:
+                            torch.cuda.empty_cache()
 
                     processed = min(start + batch_size, len(todo))
                     elapsed = time.perf_counter() - slice_t0
@@ -304,6 +324,8 @@ def run_eval(
             global_peak_alloc = max(global_peak_alloc, slice_tr.metrics["peak_torch_allocated_mb"] or 0.0)
             global_peak_reserved = max(global_peak_reserved, slice_tr.metrics["peak_torch_reserved_mb"] or 0.0)
             global_nvml_pid = max(global_nvml_pid, slice_tr.metrics["process_nvml_end_mb"] or 0.0)
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
         elapsed_s = time.perf_counter() - slice_t0
         summary = _summarize_slice(done_rows, elapsed_s=elapsed_s, total_new_tokens=total_new_tokens)

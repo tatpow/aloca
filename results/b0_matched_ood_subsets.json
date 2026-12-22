@@ -1,0 +1,12 @@
+{
+  "ifeval_200": {
+    "n": 200,
+    "passed": 140,
+    "accuracy": 0.7
+  },
+  "mmlu_pro_140": {
+    "n": 140,
+    "passed": 56,
+    "accuracy": 0.4
+  }
+}

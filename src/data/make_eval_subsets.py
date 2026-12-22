@@ -17,8 +17,10 @@ def build_eval_subsets(
     seed: int = 42,
     bfcl_per_category: int = 50,
     bird_dev_per_db: int = 30,
+    ifeval_n: int = 200,
+    mmlu_pro_per_subject: int = 10,
 ) -> dict[str, Any]:
-    """Build deterministic stratified subsets of BFCL-V4 Single-Turn and BIRD-dev."""
+    """Build deterministic stratified subsets of BFCL-V4, BIRD-dev, IFEval, and MMLU-Pro."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
 
@@ -57,6 +59,32 @@ def build_eval_subsets(
 
     write_jsonl(OUT_DIR / "bird_dev_330.jsonl", bird_subset)
 
+    # 3. Deterministic IFEval-200 subset (shuffled with independent RNG seed=42)
+    ifeval_rows = read_jsonl(Path("data/processed/ood/test_ifeval.jsonl"))
+    rng_ifeval = random.Random(seed)
+    ifeval_shuffled = list(ifeval_rows)
+    rng_ifeval.shuffle(ifeval_shuffled)
+    ifeval_subset = ifeval_shuffled[:ifeval_n]
+    write_jsonl(OUT_DIR / "ifeval_200.jsonl", ifeval_subset)
+
+    # 4. Stratified MMLU-Pro-140 subset (10 per subject across 14 subjects, seed=42)
+    mmlu_rows = read_jsonl(Path("data/processed/ood/test_mmlu_pro_420.jsonl"))
+    rng_mmlu = random.Random(seed)
+    by_subject: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in mmlu_rows:
+        subj = str(r.get("metadata", {}).get("category") or r.get("group_id") or "unknown")
+        by_subject[subj].append(r)
+
+    mmlu_subset: list[dict[str, Any]] = []
+    mmlu_subj_counts: dict[str, int] = {}
+    for subj in sorted(by_subject.keys()):
+        items = list(by_subject[subj])
+        rng_mmlu.shuffle(items)
+        picked = items[:mmlu_pro_per_subject]
+        mmlu_subset.extend(picked)
+        mmlu_subj_counts[subj] = len(picked)
+    write_jsonl(OUT_DIR / "mmlu_pro_140.jsonl", mmlu_subset)
+
     manifest = {
         "seed": seed,
         "bfcl_single_turn_strat": {
@@ -66,6 +94,13 @@ def build_eval_subsets(
         "bird_dev_330": {
             "total": len(bird_subset),
             "per_db": bird_db_counts,
+        },
+        "ifeval_200": {
+            "total": len(ifeval_subset),
+        },
+        "mmlu_pro_140": {
+            "total": len(mmlu_subset),
+            "per_subject": mmlu_subj_counts,
         },
     }
     (OUT_DIR / "manifest.json").write_text(

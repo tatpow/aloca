@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T07:15:43.288682+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "4ad6f9c6126de415055ec4b0d16909f5353a2ddd",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "sql_adapter": "checkpoints\\aloca_4b_sql_s42",
+  "tools_adapter": "checkpoints\\aloca_4b_tools_s42",
+  "sql_size_mb": 123.91,
+  "tools_size_mb": 123.91,
+  "num_layers": 248,
+  "num_keys": 496,
+  "weights": [
+    0.5,
+    0.5
+  ],
+  "device": "cuda:0",
+  "seed": 42,
+  "merges": {
+    "b3a_ties_svd": {
+      "combination_type": "ties_svd",
+      "density": 0.5,
+      "svd_rank": 16,
+      "lora_alpha": 16,
+      "scaling": 1.0,
+      "output_dir": "checkpoints\\b3_ties_svd_s42",
+      "size_mb": 123.91,
+      "elapsed_s": 9.31
+    },
+    "b3b_ta_cat": {
+      "combination_type": "cat",
+      "rank": 32,
+      "lora_alpha": 32,
+      "scaling": 1.0,
+      "output_dir": "checkpoints\\b3_ta_cat_s42",
+      "size_mb": 247.75,
+      "elapsed_s": 0.02
+    }
+  },
+  "total_elapsed_s": 9.81
+}
