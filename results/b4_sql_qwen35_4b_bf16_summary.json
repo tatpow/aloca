@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T00:22:29.068003+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "3e1e34a79f9e257c7f2a38693c97efb29c2aa8cc",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_id": "b4_sql_qwen35_4b_bf16",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "load_in_4bit": false,
+  "adapter_path": "checkpoints/aloca_4b_sql_s42",
+  "enable_thinking": false,
+  "batch_size": 2,
+  "limit": null,
+  "model_load_s": 118.0,
+  "vram": {
+    "peak_torch_allocated_mb": 14007.28,
+    "peak_torch_reserved_mb": 22670.0,
+    "peak_process_nvml_mb": 0.0
+  },
+  "slices": {
+    "bird_mini_dev": {
+      "n": 500,
+      "passed": 21,
+      "accuracy": 0.042,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 36860,
+      "elapsed_s_this_run": 2624.13,
+      "tok_per_sec": 14.05,
+      "sec_per_sample": 5.248
+    },
+    "bird_dev_330": {
+      "n": 330,
+      "passed": 131,
+      "accuracy": 0.397,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 15875,
+      "elapsed_s_this_run": 1295.1,
+      "tok_per_sec": 12.26,
+      "sec_per_sample": 3.925
+    },
+    "mixed_b": {
+      "n": 120,
+      "passed": 41,
+      "accuracy": 0.3417,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 8339,
+      "elapsed_s_this_run": 667.27,
+      "tok_per_sec": 12.5,
+      "sec_per_sample": 5.561,
+      "ast_accuracy": 0.7,
+      "sql_accuracy": 0.3417
+    }
+  }
+}

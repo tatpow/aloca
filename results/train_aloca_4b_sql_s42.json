@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-21T23:03:47.119954+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "3e1e34a79f9e257c7f2a38693c97efb29c2aa8cc",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_name": "aloca_4b_sql_s42",
+  "domain": "bird_sql",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "precision": "bf16",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "target_modules": [
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "out_proj",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "lr": 0.0002,
+  "epochs": 1,
+  "grad_accum": 16,
+  "max_seq_len": 2048,
+  "seed": 42,
+  "samples_kept": 1600,
+  "samples_skipped_format": 0,
+  "samples_skipped_len": 651,
+  "trainable_params": 32464896,
+  "total_params": 4238216192,
+  "adapter_dir": "checkpoints\\aloca_4b_sql_s42",
+  "adapter_size_mb": 123.91,
+  "steps_completed": 100,
+  "elapsed_s": 3988.54,
+  "vram": {
+    "peak_torch_allocated_mb": 9920.17,
+    "peak_torch_reserved_mb": 14790.0,
+    "process_nvml_end_mb": 0.0
+  },
+  "loss_history": [
+    {
+      "step": 1,
+      "loss": 0.7646,
+      "elapsed_s": 36.2
+    },
+    {
+      "step": 10,
+      "loss": 0.2014,
+      "elapsed_s": 390.9
+    },
+    {
+      "step": 20,
+      "loss": 0.1931,
+      "elapsed_s": 829.3
+    },
+    {
+      "step": 30,
+      "loss": 0.135,
+      "elapsed_s": 1202.8
+    },
+    {
+      "step": 40,
+      "loss": 0.1565,
+      "elapsed_s": 1627.0
+    },
+    {
+      "step": 50,
+      "loss": 0.1348,
+      "elapsed_s": 2040.1
+    },
+    {
+      "step": 60,
+      "loss": 0.0934,
+      "elapsed_s": 2405.9
+    },
+    {
+      "step": 70,
+      "loss": 0.1022,
+      "elapsed_s": 2822.8
+    },
+    {
+      "step": 80,
+      "loss": 0.1126,
+      "elapsed_s": 3221.7
+    },
+    {
+      "step": 90,
+      "loss": 0.1049,
+      "elapsed_s": 3609.1
+    },
+    {
+      "step": 100,
+      "loss": 0.1413,
+      "elapsed_s": 3988.5
+    }
+  ]
+}

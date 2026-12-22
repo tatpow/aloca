@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T00:56:33.139733+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "3e1e34a79f9e257c7f2a38693c97efb29c2aa8cc",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_name": "aloca_4b_tools_s42",
+  "domain": "bfcl_tools",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "precision": "bf16",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "target_modules": [
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "out_proj",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "lr": 0.0002,
+  "epochs": 1,
+  "grad_accum": 16,
+  "max_seq_len": 2048,
+  "seed": 42,
+  "samples_kept": 1600,
+  "samples_skipped_format": 1031,
+  "samples_skipped_len": 4,
+  "trainable_params": 32464896,
+  "total_params": 4238216192,
+  "adapter_dir": "checkpoints\\aloca_4b_tools_s42",
+  "adapter_size_mb": 123.91,
+  "steps_completed": 100,
+  "elapsed_s": 2015.51,
+  "vram": {
+    "peak_torch_allocated_mb": 11646.16,
+    "peak_torch_reserved_mb": 18262.0,
+    "process_nvml_end_mb": 0.0
+  },
+  "loss_history": [
+    {
+      "step": 1,
+      "loss": 0.5809,
+      "elapsed_s": 20.8
+    },
+    {
+      "step": 10,
+      "loss": 0.0854,
+      "elapsed_s": 200.9
+    },
+    {
+      "step": 20,
+      "loss": 0.2128,
+      "elapsed_s": 396.0
+    },
+    {
+      "step": 30,
+      "loss": 0.0747,
+      "elapsed_s": 609.5
+    },
+    {
+      "step": 40,
+      "loss": 0.1846,
+      "elapsed_s": 799.2
+    },
+    {
+      "step": 50,
+      "loss": 0.0903,
+      "elapsed_s": 995.8
+    },
+    {
+      "step": 60,
+      "loss": 0.1759,
+      "elapsed_s": 1204.0
+    },
+    {
+      "step": 70,
+      "loss": 0.0874,
+      "elapsed_s": 1411.8
+    },
+    {
+      "step": 80,
+      "loss": 0.222,
+      "elapsed_s": 1620.2
+    },
+    {
+      "step": 90,
+      "loss": 0.1995,
+      "elapsed_s": 1811.5
+    },
+    {
+      "step": 100,
+      "loss": 0.1167,
+      "elapsed_s": 2015.5
+    }
+  ]
+}

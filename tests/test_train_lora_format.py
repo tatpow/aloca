@@ -4,7 +4,17 @@ from __future__ import annotations
 
 import json
 
-from src.adapters.train_lora import format_target_text, tokenize_completion_only
+from types import SimpleNamespace
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from src.adapters.train_lora import (
+    compute_completion_only_loss,
+    format_target_text,
+    tokenize_completion_only,
+)
 
 
 class _FakeTokenizer:
@@ -48,3 +58,30 @@ def test_tokenize_completion_only_masks_prompt() -> None:
     assert out["labels"][0] == -100
     assert out["labels"][-1] == tok.eos_token_id
     assert len(out["input_ids"]) == len(out["labels"]) == len(out["attention_mask"])
+
+
+def test_compute_completion_only_loss_matches_full_ce() -> None:
+    torch.manual_seed(0)
+    vocab, hidden_dim = 32, 16
+
+    class _DummyBase(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.emb = nn.Embedding(vocab, hidden_dim)
+            self.lm_head = nn.Linear(hidden_dim, vocab, bias=False)
+
+        def model(self, input_ids, attention_mask=None, use_cache=False):
+            return SimpleNamespace(last_hidden_state=self.emb(input_ids))
+
+    base = _DummyBase()
+    input_ids = torch.randint(0, vocab, (2, 10))
+    attn = torch.ones_like(input_ids)
+    labels = input_ids.clone()
+    labels[:, :6] = -100
+
+    fast_loss = compute_completion_only_loss(base, input_ids, attn, labels)
+    assert fast_loss is not None
+
+    full_logits = base.lm_head(base.emb(input_ids))[:, :-1, :].float()
+    ref_loss = F.cross_entropy(full_logits.reshape(-1, vocab), labels[:, 1:].reshape(-1), ignore_index=-100)
+    assert torch.allclose(fast_loss, ref_loss, atol=1e-5)

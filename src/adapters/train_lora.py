@@ -13,8 +13,11 @@ from typing import Any
 
 if "HF_HOME" not in os.environ:
     os.environ["HF_HOME"] = str((Path.cwd() / "models" / "hf_cache").resolve())
+if "HF_HUB_OFFLINE" not in os.environ:
+    os.environ["HF_HUB_OFFLINE"] = "1"
 
 import torch
+import torch.nn.functional as F
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, get_cosine_schedule_with_warmup
@@ -161,6 +164,34 @@ def _dir_size_mb(path: Path) -> float:
     return round(total / (1024**2), 2)
 
 
+def compute_completion_only_loss(
+    peft_model: Any,
+    input_ids: torch.Tensor,
+    attention_mask: torch.Tensor,
+    labels: torch.Tensor,
+) -> torch.Tensor | None:
+    """Compute exact cross-entropy ONLY on completion tokens (labels != -100).
+
+    Avoids materializing full [B, seq_len, 248320] FP32 logits across prompt tokens,
+    cutting peak VRAM by ~4-5 GiB while producing mathematically identical gradients.
+    """
+    base = peft_model.get_base_model() if hasattr(peft_model, "get_base_model") else peft_model
+    trunk_out = base.model(
+        input_ids=input_ids,
+        attention_mask=attention_mask,
+        use_cache=False,
+    )
+    hidden = trunk_out.last_hidden_state[:, :-1, :]
+    shift_labels = labels[:, 1:]
+    valid_mask = shift_labels != -100
+    if not valid_mask.any():
+        return None
+    valid_hidden = hidden[valid_mask]
+    valid_targets = shift_labels[valid_mask]
+    logits = base.lm_head(valid_hidden)
+    return F.cross_entropy(logits.float(), valid_targets)
+
+
 def train_lora(
     domain: str,
     output_dir: Path,
@@ -302,8 +333,14 @@ def train_lora(
         for epoch in range(epochs):
             for batch in loader:
                 batch = {k: v.to("cuda:0", non_blocking=True) for k, v in batch.items()}
-                outputs = model(**batch)
-                loss = outputs.loss
+                loss = compute_completion_only_loss(
+                    model,
+                    input_ids=batch["input_ids"],
+                    attention_mask=batch["attention_mask"],
+                    labels=batch["labels"],
+                )
+                if loss is None:
+                    continue
                 if not torch.isfinite(loss):
                     raise RuntimeError(f"Non-finite loss detected at step {global_step}: {loss.item()}")
                 (loss / grad_accum).backward()
@@ -358,6 +395,8 @@ def train_lora(
             )
 
     elapsed_s = time.perf_counter() - t0
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     output_dir.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output_dir)
     adapter_mb = _dir_size_mb(output_dir)
@@ -418,7 +457,7 @@ def main() -> int:
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--no-kernels", action="store_true")
+    parser.add_argument("--use-kernels", action="store_true")
     args = parser.parse_args()
 
     train_lora(
@@ -436,7 +475,7 @@ def main() -> int:
         max_samples=args.max_samples,
         max_steps=args.max_steps,
         seed=args.seed,
-        use_kernels=not args.no_kernels,
+        use_kernels=args.use_kernels,
     )
     return 0
 
