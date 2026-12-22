@@ -14,7 +14,7 @@ from src.adapters.merge_adapters import (
     merge_ta_cat_layer,
     merge_ties_svd_layer,
 )
-from src.adapters.train_lora import format_target_text
+from src.adapters.train_lora import format_target_text, prepare_training_items
 
 
 def test_flatten_saved_adapter(tmp_path: Path) -> None:
@@ -83,3 +83,23 @@ def test_format_target_text_both_domains() -> None:
     assert "<tool_call>" in tool_out
     assert "get_weather" in tool_out
     assert "Moscow" in tool_out
+
+
+def test_prepare_training_items_universal_mix() -> None:
+    class _DummyTokenizer:
+        eos_token_id = 2
+
+        def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True, enable_thinking=False):
+            return "\n".join(f"{m['role']}:{m['content']}" for m in messages) + "\nassistant:"
+
+        def encode(self, text, add_special_tokens=False):
+            return [1] * max(1, min(64, len(text) // 4 + 1))
+
+    tok = _DummyTokenizer()
+    sql_items, _, _ = prepare_training_items("bird_sql", tok, max_seq_len=2048, max_samples=5, seed=42)
+    tool_items, _, _ = prepare_training_items("bfcl_tools", tok, max_seq_len=2048, max_samples=5, seed=42)
+    univ_items, _, _ = prepare_training_items("universal", tok, max_seq_len=2048, max_samples=5, seed=42)
+
+    assert len(sql_items) == 5
+    assert len(tool_items) == 5
+    assert len(univ_items) == 10

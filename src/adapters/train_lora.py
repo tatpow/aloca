@@ -192,38 +192,18 @@ def compute_completion_only_loss(
     return F.cross_entropy(logits.float(), valid_targets)
 
 
-def train_lora(
+def _prepare_single_domain_items(
     domain: str,
-    output_dir: Path,
-    run_name: str,
-    model_id: str = "Qwen/Qwen3.5-4B",
-    precision: str = "bf16",
-    lora_r: int = 16,
-    lora_alpha: int = 32,
-    lora_dropout: float = 0.05,
-    lr: float = 2e-4,
-    epochs: int = 1,
-    grad_accum: int = 16,
-    max_seq_len: int = 2048,
-    max_samples: int | None = None,
-    max_steps: int | None = None,
-    seed: int = 42,
-    use_kernels: bool = True,
-) -> dict[str, Any]:
-    """Train a single PEFT LoRA adapter on one Aloca domain and save adapter + JSON log."""
-    random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
+    tokenizer: Any,
+    max_seq_len: int,
+    max_samples: int | None,
+    seed: int,
+) -> tuple[list[dict[str, list[int]]], int, int]:
+    """Load, shuffle, format, and tokenize valid completion-only rows for one domain."""
     data_path = DOMAIN_TRAIN_PATHS[domain]
     raw_rows = read_jsonl(data_path)
     rng = random.Random(seed)
     rng.shuffle(raw_rows)
-
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
-    if tokenizer.pad_token_id is None:
-        tokenizer.pad_token_id = tokenizer.eos_token_id
 
     tokenized: list[dict[str, list[int]]] = []
     skipped_format = 0
@@ -246,6 +226,72 @@ def train_lora(
             skipped_len += 1
             continue
         tokenized.append(item)
+    return tokenized, skipped_format, skipped_len
+
+
+def prepare_training_items(
+    domain: str,
+    tokenizer: Any,
+    max_seq_len: int = 2048,
+    max_samples: int | None = None,
+    seed: int = 42,
+) -> tuple[list[dict[str, list[int]]], int, int]:
+    """Prepare tokenized training items for a single domain or balanced universal mix."""
+    if domain in DOMAIN_TRAIN_PATHS:
+        return _prepare_single_domain_items(domain, tokenizer, max_seq_len, max_samples, seed)
+
+    if domain == "universal":
+        all_items: list[dict[str, list[int]]] = []
+        total_skipped_fmt = 0
+        total_skipped_len = 0
+        for sub_domain in sorted(DOMAIN_TRAIN_PATHS.keys()):
+            items, s_fmt, s_len = _prepare_single_domain_items(
+                sub_domain, tokenizer, max_seq_len, max_samples, seed
+            )
+            all_items.extend(items)
+            total_skipped_fmt += s_fmt
+            total_skipped_len += s_len
+        random.Random(seed).shuffle(all_items)
+        return all_items, total_skipped_fmt, total_skipped_len
+
+    raise ValueError(f"Unsupported training domain: {domain}")
+
+
+def train_lora(
+    domain: str,
+    output_dir: Path,
+    run_name: str,
+    model_id: str = "Qwen/Qwen3.5-4B",
+    precision: str = "bf16",
+    lora_r: int = 16,
+    lora_alpha: int = 32,
+    lora_dropout: float = 0.05,
+    lr: float = 2e-4,
+    epochs: int = 1,
+    grad_accum: int = 16,
+    max_seq_len: int = 2048,
+    max_samples: int | None = None,
+    max_steps: int | None = None,
+    seed: int = 42,
+    use_kernels: bool = True,
+) -> dict[str, Any]:
+    """Train a single PEFT LoRA adapter on one Aloca domain (or universal mix) and save adapter + JSON log."""
+    random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+
+    tokenized, skipped_format, skipped_len = prepare_training_items(
+        domain=domain,
+        tokenizer=tokenizer,
+        max_seq_len=max_seq_len,
+        max_samples=max_samples,
+        seed=seed,
+    )
 
     if not tokenized:
         raise RuntimeError(f"No valid training samples prepared for domain={domain}")
@@ -443,7 +489,12 @@ def train_lora(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Train Aloca LoRA/QLoRA specialist adapter.")
-    parser.add_argument("--domain", type=str, required=True, choices=list(DOMAIN_TRAIN_PATHS))
+    parser.add_argument(
+        "--domain",
+        type=str,
+        required=True,
+        choices=[*DOMAIN_TRAIN_PATHS.keys(), "universal"],
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--run-name", type=str, required=True)
     parser.add_argument("--model", type=str, default="Qwen/Qwen3.5-4B")
