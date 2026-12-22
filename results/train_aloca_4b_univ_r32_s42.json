@@ -1,0 +1,159 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T18:46:44.548309+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "4f3bb624e31b4044603f4928e517c456e82595e9",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_name": "aloca_4b_univ_r32_s42",
+  "domain": "universal",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "precision": "bf16",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_dropout": 0.05,
+  "target_modules": [
+    "in_proj_a",
+    "in_proj_b",
+    "in_proj_qkv",
+    "in_proj_z",
+    "out_proj",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "lr": 0.0002,
+  "epochs": 1,
+  "grad_accum": 16,
+  "max_seq_len": 2048,
+  "seed": 42,
+  "samples_kept": 3200,
+  "samples_skipped_format": 1031,
+  "samples_skipped_len": 655,
+  "trainable_params": 64929792,
+  "total_params": 4270681088,
+  "adapter_dir": "checkpoints\\aloca_4b_univ_r32_s42",
+  "adapter_size_mb": 247.76,
+  "steps_completed": 200,
+  "elapsed_s": 9005.07,
+  "vram": {
+    "peak_torch_allocated_mb": 11956.8,
+    "peak_torch_reserved_mb": 22490.0,
+    "process_nvml_end_mb": 0.0
+  },
+  "loss_history": [
+    {
+      "step": 1,
+      "loss": 0.7072,
+      "elapsed_s": 36.8
+    },
+    {
+      "step": 10,
+      "loss": 0.235,
+      "elapsed_s": 393.2
+    },
+    {
+      "step": 20,
+      "loss": 0.2959,
+      "elapsed_s": 815.8
+    },
+    {
+      "step": 30,
+      "loss": 0.2818,
+      "elapsed_s": 1238.5
+    },
+    {
+      "step": 40,
+      "loss": 0.2509,
+      "elapsed_s": 1694.1
+    },
+    {
+      "step": 50,
+      "loss": 0.2327,
+      "elapsed_s": 2048.0
+    },
+    {
+      "step": 60,
+      "loss": 0.117,
+      "elapsed_s": 2435.3
+    },
+    {
+      "step": 70,
+      "loss": 0.2335,
+      "elapsed_s": 2913.1
+    },
+    {
+      "step": 80,
+      "loss": 0.1627,
+      "elapsed_s": 3293.4
+    },
+    {
+      "step": 90,
+      "loss": 0.1973,
+      "elapsed_s": 3729.6
+    },
+    {
+      "step": 100,
+      "loss": 0.1261,
+      "elapsed_s": 4167.9
+    },
+    {
+      "step": 110,
+      "loss": 0.2621,
+      "elapsed_s": 4580.1
+    },
+    {
+      "step": 120,
+      "loss": 0.0922,
+      "elapsed_s": 5007.0
+    },
+    {
+      "step": 130,
+      "loss": 0.2381,
+      "elapsed_s": 5419.3
+    },
+    {
+      "step": 140,
+      "loss": 0.1851,
+      "elapsed_s": 5836.5
+    },
+    {
+      "step": 150,
+      "loss": 0.3419,
+      "elapsed_s": 6250.0
+    },
+    {
+      "step": 160,
+      "loss": 0.1495,
+      "elapsed_s": 6670.0
+    },
+    {
+      "step": 170,
+      "loss": 0.0889,
+      "elapsed_s": 7133.5
+    },
+    {
+      "step": 180,
+      "loss": 0.0694,
+      "elapsed_s": 7800.7
+    },
+    {
+      "step": 190,
+      "loss": 0.0414,
+      "elapsed_s": 8381.1
+    },
+    {
+      "step": 200,
+      "loss": 0.2847,
+      "elapsed_s": 9005.0
+    }
+  ]
+}
