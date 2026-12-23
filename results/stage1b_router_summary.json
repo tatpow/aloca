@@ -1,0 +1,204 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-23T17:18:44.320935+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "a69ad4ce5900eb9b571dfd6158f70507fd99fa3e",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "model_id": "Qwen/Qwen3.5-4B",
+  "seed": 42,
+  "d_route_size": 3630,
+  "d_route_cal_size": 160,
+  "test_total": 1626,
+  "oracle_b4_e2e_passed": 947,
+  "oracle_b4_e2e_accuracy": 0.5824,
+  "r1_domain_router": {
+    "name": "R1_Domain_TFIDF_LogReg",
+    "route_accuracy_overall": 0.5923,
+    "k0_abstention_on_ood": 0.5412,
+    "k0_abstention_on_in_domain": 0.1198,
+    "e2e_passed": 765,
+    "e2e_total": 1626,
+    "e2e_accuracy": 0.4705,
+    "missing_pairs_filled_on_gpu": 353,
+    "cpu_latency": {
+      "p50_ms": 1.038,
+      "p95_ms": 1.52,
+      "p99_ms": 1.666,
+      "mean_ms": 1.056
+    },
+    "per_slice": {
+      "bird_dev_330": {
+        "n": 330,
+        "e2e_passed": 115,
+        "e2e_acc": 0.3485,
+        "route_match_acc": 0.297,
+        "k0_abstention_rate": 0.3364
+      },
+      "bfcl_single_turn_strat": {
+        "n": 556,
+        "e2e_passed": 274,
+        "e2e_acc": 0.4928,
+        "route_match_acc": 0.5054,
+        "k0_abstention_rate": 0.0773
+      },
+      "biomed_mcqa_400": {
+        "n": 400,
+        "e2e_passed": 216,
+        "e2e_acc": 0.54,
+        "route_match_acc": 1.0,
+        "k0_abstention_rate": 0.0
+      },
+      "ifeval_200": {
+        "n": 200,
+        "e2e_passed": 104,
+        "e2e_acc": 0.52,
+        "route_match_acc": 0.22,
+        "k0_abstention_rate": 0.22
+      },
+      "mmlu_pro_140": {
+        "n": 140,
+        "e2e_passed": 56,
+        "e2e_acc": 0.4,
+        "route_match_acc": 1.0,
+        "k0_abstention_rate": 1.0
+      }
+    },
+    "d_route_5fold_cv_mean": 1.0,
+    "d_route_5fold_cv_std": 0.0
+  },
+  "r2_utility_router": {
+    "name": "R2_DomainGated_Utility_tau025",
+    "route_accuracy_overall": 0.3592,
+    "k0_abstention_on_ood": 0.5412,
+    "k0_abstention_on_in_domain": 0.4145,
+    "e2e_passed": 619,
+    "e2e_total": 1626,
+    "e2e_accuracy": 0.3807,
+    "missing_pairs_filled_on_gpu": 353,
+    "cpu_latency": {
+      "p50_ms": 0.001,
+      "p95_ms": 0.95,
+      "p99_ms": 1.031,
+      "mean_ms": 0.204
+    },
+    "per_slice": {
+      "bird_dev_330": {
+        "n": 330,
+        "e2e_passed": 107,
+        "e2e_acc": 0.3242,
+        "route_match_acc": 0.0,
+        "k0_abstention_rate": 0.6333
+      },
+      "bfcl_single_turn_strat": {
+        "n": 556,
+        "e2e_passed": 136,
+        "e2e_acc": 0.2446,
+        "route_match_acc": 0.0,
+        "k0_abstention_rate": 0.5827
+      },
+      "biomed_mcqa_400": {
+        "n": 400,
+        "e2e_passed": 216,
+        "e2e_acc": 0.54,
+        "route_match_acc": 1.0,
+        "k0_abstention_rate": 0.0
+      },
+      "ifeval_200": {
+        "n": 200,
+        "e2e_passed": 104,
+        "e2e_acc": 0.52,
+        "route_match_acc": 0.22,
+        "k0_abstention_rate": 0.22
+      },
+      "mmlu_pro_140": {
+        "n": 140,
+        "e2e_passed": 56,
+        "e2e_acc": 0.4,
+        "route_match_acc": 1.0,
+        "k0_abstention_rate": 1.0
+      }
+    },
+    "d_route_cal_k_star_dist": {
+      "0": 107,
+      "1": 14,
+      "2": 12,
+      "3": 27
+    },
+    "per_domain_net_gain_cal": {
+      "1": -0.1,
+      "2": -0.325,
+      "3": 0.3
+    },
+    "tau_sweep": [
+      {
+        "tau": 0.0,
+        "k0_abstention_on_ood": 0.5412,
+        "k0_abstention_on_in_domain": 0.1198,
+        "e2e_accuracy": 0.4705,
+        "e2e_passed": 765,
+        "missing_fallback_to_base": 0
+      },
+      {
+        "tau": 0.15,
+        "k0_abstention_on_ood": 0.5412,
+        "k0_abstention_on_in_domain": 0.4145,
+        "e2e_accuracy": 0.3807,
+        "e2e_passed": 619,
+        "missing_fallback_to_base": 0
+      },
+      {
+        "tau": 0.25,
+        "k0_abstention_on_ood": 0.5412,
+        "k0_abstention_on_in_domain": 0.4145,
+        "e2e_accuracy": 0.3807,
+        "e2e_passed": 619,
+        "missing_fallback_to_base": 0
+      },
+      {
+        "tau": 0.35,
+        "k0_abstention_on_ood": 0.7294,
+        "k0_abstention_on_in_domain": 0.5599,
+        "e2e_accuracy": 0.3727,
+        "e2e_passed": 606,
+        "missing_fallback_to_base": 0
+      },
+      {
+        "tau": 0.5,
+        "k0_abstention_on_ood": 1.0,
+        "k0_abstention_on_in_domain": 1.0,
+        "e2e_accuracy": 0.3875,
+        "e2e_passed": 630,
+        "missing_fallback_to_base": 0
+      }
+    ]
+  },
+  "hot_swap_latency_benchmark": {
+    "n_iters": 15,
+    "vram_before_swap_mb": 8154.39,
+    "peak_vram_during_swap_mb": 10099.43,
+    "swap_vram_delta_mb": 1945.04,
+    "ssd_cold_load": {
+      "p50_ms": 113.943,
+      "p95_ms": 135.425,
+      "p99_ms": 138.193,
+      "mean_ms": 116.182
+    },
+    "ram_warm_load": {
+      "p50_ms": 76.47,
+      "p95_ms": 136.375,
+      "p99_ms": 138.297,
+      "mean_ms": 85.908
+    },
+    "k0_disable_adapter": {
+      "p50_ms": 28.425,
+      "p95_ms": 33.733,
+      "p99_ms": 37.496,
+      "mean_ms": 28.914
+    }
+  }
+}
