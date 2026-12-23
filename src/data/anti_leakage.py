@@ -14,6 +14,7 @@ BIRD_DIR = Path("data/processed/bird_sql")
 BFCL_DIR = Path("data/processed/bfcl_tools")
 OOD_DIR = Path("data/processed/ood")
 MIXED_DIR = Path("data/processed/mixed")
+BIOMED_DIR = Path("data/processed/biomed_mcqa")
 AUDIT_PATH = Path("results/anti_leakage_audit.json")
 
 
@@ -129,18 +130,58 @@ def audit_ood_and_mixed(
     }
 
 
+def audit_biomed_splits(biomed_dir: Path = BIOMED_DIR) -> dict[str, Any]:
+    """Verify zero group overlap (train vs route) and zero normalized question overlap across splits."""
+    if not (biomed_dir / "train.jsonl").exists():
+        return {"passed": True, "violations": 0, "skipped": True}
+    splits = {
+        name: read_jsonl(biomed_dir / f"{name}.jsonl")
+        for name in ("train", "route", "test_400")
+    }
+    groups = {k: {r["group_id"] for r in rows} for k, rows in splits.items()}
+    qs = {
+        k: {str(r.get("metadata", {}).get("question_norm", "")) for r in rows if r.get("metadata", {}).get("question_norm")}
+        for k, rows in splits.items()
+    }
+    overlaps = {
+        "train_vs_route_groups": sorted(groups["train"] & groups["route"]),
+        "train_vs_route_questions": sorted(qs["train"] & qs["route"])[:20],
+        "train_vs_test_questions": sorted(qs["train"] & qs["test_400"])[:20],
+        "route_vs_test_questions": sorted(qs["route"] & qs["test_400"])[:20],
+    }
+    violations = sum(
+        [
+            len(groups["train"] & groups["route"]),
+            len(qs["train"] & qs["route"]),
+            len(qs["train"] & qs["test_400"]),
+            len(qs["route"] & qs["test_400"]),
+        ]
+    )
+    return {
+        "passed": violations == 0,
+        "violations": violations,
+        "sample_counts": {k: len(v) for k, v in splits.items()},
+        "group_counts": {k: len(v) for k, v in groups.items()},
+        "overlaps": overlaps,
+    }
+
+
 def run_full_audit(save_path: Path = AUDIT_PATH) -> dict[str, Any]:
     """Run all anti-leakage checks and persist an immutable JSON audit report."""
     bird = audit_bird_splits()
     bfcl = audit_bfcl_splits()
     ood_mixed = audit_ood_and_mixed()
-    total_violations = bird["violations"] + bfcl["violations"] + ood_mixed["violations"]
+    biomed = audit_biomed_splits()
+    total_violations = (
+        bird["violations"] + bfcl["violations"] + ood_mixed["violations"] + biomed["violations"]
+    )
     report = {
         "overall_passed": total_violations == 0,
         "total_violations": total_violations,
         "bird_sql": bird,
         "bfcl_tools": bfcl,
         "ood_and_mixed": ood_mixed,
+        "biomed_mcqa": biomed,
     }
     save_run_log(save_path, report)
     print(json.dumps(report, indent=2))

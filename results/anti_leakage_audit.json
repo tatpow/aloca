@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "timestamp_utc": "2026-12-21T17:33:37.665023+00:00",
+    "timestamp_utc": "2026-12-22T21:14:13.406196+00:00",
     "python_version": "3.12.14",
     "os": "Windows-11-10.0.26300-SP0",
-    "git_commit": "6ea5799231b8c7df2565a21ffceb09c2078e5c6f",
+    "git_commit": "c7a769ffbdfa4f4acf78f3bab98bf31f5df29b08",
     "git_dirty": true,
     "torch_version": "2.11.0+cu128",
     "cuda_version": "12.8",
@@ -56,6 +56,26 @@
       "route_ood_vs_test_mmlu_pro": [],
       "mixed_vs_bird_train_dbs": [],
       "mixed_vs_bird_route_dbs": []
+    }
+  },
+  "biomed_mcqa": {
+    "passed": true,
+    "violations": 0,
+    "sample_counts": {
+      "train": 12000,
+      "route": 5547,
+      "test_400": 400
+    },
+    "group_counts": {
+      "train": 1461,
+      "route": 247,
+      "test_400": 57
+    },
+    "overlaps": {
+      "train_vs_route_groups": [],
+      "train_vs_route_questions": [],
+      "train_vs_test_questions": [],
+      "route_vs_test_questions": []
     }
   }
 }

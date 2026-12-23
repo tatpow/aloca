@@ -46,10 +46,15 @@ QWEN35_TEXT_LINEAR_TARGETS: list[str] = [
 DOMAIN_TRAIN_PATHS: dict[str, Path] = {
     "bird_sql": Path("data/processed/bird_sql/train.jsonl"),
     "bfcl_tools": Path("data/processed/bfcl_tools/train.jsonl"),
+    "biomed_mcqa": Path("data/processed/biomed_mcqa/train.jsonl"),
 }
 
 
-def format_target_text(domain: str, reference: str) -> str | None:
+def format_target_text(
+    domain: str,
+    reference: str,
+    metadata: dict[str, Any] | None = None,
+) -> str | None:
     """Normalize training target text to match Aloca inference prompts and graders.
 
     Returns None when a sample should be skipped (e.g., malformed bracket tool call).
@@ -76,6 +81,12 @@ def format_target_text(domain: str, reference: str) -> str | None:
         if ref.startswith("["):
             return None
         return ref
+
+    if domain == "biomed_mcqa":
+        exp = str((metadata or {}).get("explanation") or "").strip()
+        if exp:
+            return f"{exp}\n\nAnswer: {ref}"
+        return f"Answer: {ref}"
 
     raise ValueError(f"Unsupported training domain: {domain}")
 
@@ -211,7 +222,7 @@ def _prepare_single_domain_items(
     for row in raw_rows:
         if max_samples is not None and len(tokenized) >= max_samples:
             break
-        target = format_target_text(domain, str(row.get("reference", "")))
+        target = format_target_text(domain, str(row.get("reference", "")), row.get("metadata"))
         if target is None:
             skipped_format += 1
             continue
@@ -244,7 +255,21 @@ def prepare_training_items(
         all_items: list[dict[str, list[int]]] = []
         total_skipped_fmt = 0
         total_skipped_len = 0
-        for sub_domain in sorted(DOMAIN_TRAIN_PATHS.keys()):
+        for sub_domain in ("bfcl_tools", "bird_sql"):
+            items, s_fmt, s_len = _prepare_single_domain_items(
+                sub_domain, tokenizer, max_seq_len, max_samples, seed
+            )
+            all_items.extend(items)
+            total_skipped_fmt += s_fmt
+            total_skipped_len += s_len
+        random.Random(seed).shuffle(all_items)
+        return all_items, total_skipped_fmt, total_skipped_len
+
+    if domain == "universal_3dom":
+        all_items = []
+        total_skipped_fmt = 0
+        total_skipped_len = 0
+        for sub_domain in ("bfcl_tools", "biomed_mcqa", "bird_sql"):
             items, s_fmt, s_len = _prepare_single_domain_items(
                 sub_domain, tokenizer, max_seq_len, max_samples, seed
             )
@@ -493,7 +518,7 @@ def main() -> int:
         "--domain",
         type=str,
         required=True,
-        choices=[*DOMAIN_TRAIN_PATHS.keys(), "universal"],
+        choices=[*DOMAIN_TRAIN_PATHS.keys(), "universal", "universal_3dom"],
     )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--run-name", type=str, required=True)

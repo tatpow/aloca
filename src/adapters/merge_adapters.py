@@ -223,8 +223,102 @@ def run_b3_merges(
     return results
 
 
+def merge_ties_svd_multi_layer(
+    adapters_ab: list[tuple[torch.Tensor, torch.Tensor, float]],
+    weights: list[float],
+    density: float = 0.5,
+    svd_rank: int = 16,
+    seed: int = 42,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Merge N LoRA layer pairs via official PEFT TIES in delta-W space + rank-r SVD."""
+    deltas = [(b.float() @ a.float()) * float(s) for a, b, s in adapters_ab]
+    w_tensor = torch.tensor(weights, dtype=torch.float32, device=deltas[0].device)
+    dw = ties(deltas, w_tensor, density=density, majority_sign_method="total")
+
+    min_dim = min(dw.shape)
+    if min_dim <= svd_rank * 2:
+        u, s, vh = torch.linalg.svd(dw, full_matrices=False)
+        b_new = (u[:, :svd_rank] * s[:svd_rank]).contiguous()
+        a_new = vh[:svd_rank, :].contiguous()
+    else:
+        torch.manual_seed(seed)
+        if dw.is_cuda:
+            torch.cuda.manual_seed_all(seed)
+        q = min(svd_rank + 16, min_dim)
+        u, s, v = torch.svd_lowrank(dw, q=q, niter=4)
+        b_new = (u[:, :svd_rank] * s[:svd_rank]).contiguous()
+        a_new = v[:, :svd_rank].T.contiguous()
+
+    return a_new, b_new
+
+
+def run_multi_ties_svd_merge(
+    adapter_dirs: list[Path],
+    out_dir: Path,
+    density: float = 0.5,
+    svd_rank: int = 16,
+    weights: list[float] | None = None,
+    device: str | None = None,
+    seed: int = 42,
+    log_path: Path = Path("results/merge_b3_3dom_s42.json"),
+) -> dict[str, Any]:
+    """Merge N LoRA adapters via TIES-SVD directly from safetensors."""
+    if len(adapter_dirs) < 2:
+        raise ValueError("Provide at least 2 adapters to merge.")
+    merge_weights = weights if weights is not None else [1.0 / len(adapter_dirs)] * len(adapter_dirs)
+    dev = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
+
+    cfgs = [json.loads((d / "adapter_config.json").read_text(encoding="utf-8")) for d in adapter_dirs]
+    scales = [float(c["lora_alpha"]) / float(c["r"]) for c in cfgs]
+    sds = [load_file(str(d / "adapter_model.safetensors"), device="cpu") for d in adapter_dirs]
+    base_keys = set(sds[0].keys())
+    for sd in sds[1:]:
+        if set(sd.keys()) != base_keys:
+            raise ValueError("Adapter safetensors keys do not match across provided adapters.")
+
+    a_keys = sorted(k for k in sds[0] if k.endswith(".lora_A.weight"))
+    num_layers = len(a_keys)
+    print(
+        f"[Merge-N] Merging {len(adapter_dirs)} adapters ({num_layers} layers) on {dev} | weights={[round(w,4) for w in merge_weights]}",
+        flush=True,
+    )
+    t0 = time.perf_counter()
+    out_sd: dict[str, torch.Tensor] = {}
+    for idx, ka in enumerate(a_keys, start=1):
+        kb = ka.replace(".lora_A.weight", ".lora_B.weight")
+        ab_list = [(sd[ka].to(dev), sd[kb].to(dev), sc) for sd, sc in zip(sds, scales)]
+        a_new, b_new = merge_ties_svd_multi_layer(
+            ab_list, merge_weights, density=density, svd_rank=svd_rank, seed=seed
+        )
+        out_sd[ka] = a_new.to(device="cpu", dtype=torch.float32)
+        out_sd[kb] = b_new.to(device="cpu", dtype=torch.float32)
+        if idx % 40 == 0 or idx == num_layers:
+            print(f"  [Merge-N] {idx}/{num_layers} layers | elapsed={time.perf_counter()-t0:.1f}s", flush=True)
+
+    size_mb = _save_adapter_dir(out_dir, out_sd, cfgs[0], rank=svd_rank, alpha=svd_rank)
+    elapsed_s = round(time.perf_counter() - t0, 2)
+    results: dict[str, Any] = {
+        "adapters": [str(d) for d in adapter_dirs],
+        "adapter_sizes_mb": [dir_size_mb(d) for d in adapter_dirs],
+        "num_layers": num_layers,
+        "weights": merge_weights,
+        "density": density,
+        "svd_rank": svd_rank,
+        "device": dev,
+        "seed": seed,
+        "output_dir": str(out_dir),
+        "size_mb": size_mb,
+        "elapsed_s": elapsed_s,
+    }
+    save_run_log(log_path, results)
+    print(f"[Merge-N] Saved -> {out_dir} ({size_mb} MiB) in {elapsed_s}s | log={log_path}", flush=True)
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Create B3 static merges directly from safetensors.")
+    parser.add_argument("--adapters", nargs="+", type=Path, default=None, help="N adapters for multi-domain TIES-SVD merge")
+    parser.add_argument("--out-dir", type=Path, default=Path("checkpoints/b3_3dom_ties_svd_s42"))
     parser.add_argument("--sql-adapter", type=Path, default=Path("checkpoints/aloca_4b_sql_s42"))
     parser.add_argument("--tools-adapter", type=Path, default=Path("checkpoints/aloca_4b_tools_s42"))
     parser.add_argument("--ties-out", type=Path, default=Path("checkpoints/b3_ties_svd_s42"))
@@ -235,6 +329,18 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--log-path", type=Path, default=Path("results/merge_b3_s42.json"))
     args = parser.parse_args()
+
+    if args.adapters:
+        run_multi_ties_svd_merge(
+            adapter_dirs=args.adapters,
+            out_dir=args.out_dir,
+            density=args.density,
+            svd_rank=args.svd_rank,
+            device=args.device,
+            seed=args.seed,
+            log_path=args.log_path,
+        )
+        return 0
 
     run_b3_merges(
         sql_adapter=args.sql_adapter,

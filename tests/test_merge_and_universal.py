@@ -84,6 +84,10 @@ def test_format_target_text_both_domains() -> None:
     assert "get_weather" in tool_out
     assert "Moscow" in tool_out
 
+    bio_out = format_target_text("biomed_mcqa", "B", {"explanation": "Atrophy occurs due to prolonged obstruction."})
+    assert bio_out == "Atrophy occurs due to prolonged obstruction.\n\nAnswer: B"
+    assert format_target_text("biomed_mcqa", "C") == "Answer: C"
+
 
 def test_prepare_training_items_universal_mix() -> None:
     class _DummyTokenizer:

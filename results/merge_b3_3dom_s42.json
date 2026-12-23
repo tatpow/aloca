@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-23T06:54:11.127897+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "3b122495a1ea77ad0987d6f63427f66d3980ff49",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "adapters": [
+    "checkpoints\\aloca_4b_sql_s42",
+    "checkpoints\\aloca_4b_tools_s42",
+    "checkpoints\\aloca_4b_biomed_s42"
+  ],
+  "adapter_sizes_mb": [
+    123.91,
+    123.91,
+    123.91
+  ],
+  "num_layers": 248,
+  "weights": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "density": 0.5,
+  "svd_rank": 16,
+  "device": "cuda:0",
+  "seed": 42,
+  "output_dir": "checkpoints\\b3_3dom_ties_svd_s42",
+  "size_mb": 123.91,
+  "elapsed_s": 14.34
+}

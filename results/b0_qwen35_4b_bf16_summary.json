@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "timestamp_utc": "2026-12-21T21:41:32.472223+00:00",
+    "timestamp_utc": "2026-12-23T01:33:08.000048+00:00",
     "python_version": "3.12.14",
     "os": "Windows-11-10.0.26300-SP0",
-    "git_commit": "820b961c13fd256b85e7509aef39efeac43a99a0",
+    "git_commit": "c7a769ffbdfa4f4acf78f3bab98bf31f5df29b08",
     "git_dirty": true,
     "torch_version": "2.11.0+cu128",
     "cuda_version": "12.8",
@@ -14,12 +14,12 @@
   "load_in_4bit": false,
   "adapter_path": null,
   "enable_thinking": false,
-  "batch_size": 2,
+  "batch_size": 4,
   "limit": null,
-  "model_load_s": 76.51,
+  "model_load_s": 7.28,
   "vram": {
-    "peak_torch_allocated_mb": 13883.44,
-    "peak_torch_reserved_mb": 19792.0,
+    "peak_torch_allocated_mb": 8375.75,
+    "peak_torch_reserved_mb": 8450.0,
     "peak_process_nvml_mb": 0.0
   },
   "slices": {
@@ -94,6 +94,16 @@
       "elapsed_s_this_run": 944.16,
       "tok_per_sec": 18.01,
       "sec_per_sample": 2.861
+    },
+    "biomed_mcqa_400": {
+      "n": 400,
+      "passed": 140,
+      "accuracy": 0.35,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 95990,
+      "elapsed_s_this_run": 1025.47,
+      "tok_per_sec": 93.61,
+      "sec_per_sample": 2.564
     }
   }
 }

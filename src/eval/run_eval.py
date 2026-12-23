@@ -29,6 +29,7 @@ SLICE_SPECS: dict[str, tuple[Path, int]] = {
     "bird_dev_330": (Path("data/processed/eval_subsets/bird_dev_330.jsonl"), 256),
     "bfcl_single_turn": (Path("data/processed/bfcl_tools/test_single_turn.jsonl"), 256),
     "bfcl_single_turn_strat": (Path("data/processed/eval_subsets/bfcl_single_turn_strat.jsonl"), 256),
+    "biomed_mcqa_400": (Path("data/processed/biomed_mcqa/test_400.jsonl"), 256),
     "mmlu_pro_420": (Path("data/processed/ood/test_mmlu_pro_420.jsonl"), 512),
     "mmlu_pro_140": (Path("data/processed/eval_subsets/mmlu_pro_140.jsonl"), 512),
     "ifeval": (Path("data/processed/ood/test_ifeval.jsonl"), 512),
@@ -115,7 +116,7 @@ def _grade_sample(slice_name: str, row: dict[str, Any], pred_text: str, model_na
             test_category=row["metadata"]["test_category"],
             model_name=model_name,
         )
-    if slice_name in {"mmlu_pro_420", "mmlu_pro_140"}:
+    if slice_name in {"mmlu_pro_420", "mmlu_pro_140", "biomed_mcqa_400"}:
         return grade_mmlu_pro(model_output=pred_text, gold_letter=str(row["reference"]))
     if slice_name in {"ifeval", "ifeval_200"}:
         ref = row["reference"]
