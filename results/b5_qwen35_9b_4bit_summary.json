@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-22T23:51:23.004402+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "c7a769ffbdfa4f4acf78f3bab98bf31f5df29b08",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_id": "b5_qwen35_9b_4bit",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "load_in_4bit": true,
+  "adapter_path": null,
+  "enable_thinking": false,
+  "batch_size": 2,
+  "limit": null,
+  "model_load_s": 16.04,
+  "vram": {
+    "peak_torch_allocated_mb": 10297.75,
+    "peak_torch_reserved_mb": 10662.0,
+    "peak_process_nvml_mb": 0.0
+  },
+  "slices": {
+    "bird_dev_330": {
+      "n": 330,
+      "passed": 132,
+      "accuracy": 0.4,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 16860,
+      "elapsed_s_this_run": 1007.29,
+      "tok_per_sec": 16.74,
+      "sec_per_sample": 3.052
+    },
+    "bfcl_single_turn_strat": {
+      "n": 556,
+      "passed": 195,
+      "accuracy": 0.3507,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 37742,
+      "elapsed_s_this_run": 1425.61,
+      "tok_per_sec": 26.47,
+      "sec_per_sample": 2.564
+    },
+    "biomed_mcqa_400": {
+      "n": 400,
+      "passed": 193,
+      "accuracy": 0.4825,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 91028,
+      "elapsed_s_this_run": 2517.85,
+      "tok_per_sec": 36.15,
+      "sec_per_sample": 6.295
+    },
+    "mixed_b": {
+      "n": 120,
+      "passed": 38,
+      "accuracy": 0.3167,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 7865,
+      "elapsed_s_this_run": 497.51,
+      "tok_per_sec": 15.81,
+      "sec_per_sample": 4.146,
+      "ast_accuracy": 0.6917,
+      "sql_accuracy": 0.3167
+    },
+    "ifeval_200": {
+      "n": 200,
+      "passed": 148,
+      "accuracy": 0.74,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 48660,
+      "elapsed_s_this_run": 1695.9,
+      "tok_per_sec": 28.69,
+      "sec_per_sample": 8.48
+    },
+    "mmlu_pro_140": {
+      "n": 140,
+      "passed": 68,
+      "accuracy": 0.4857,
+      "think_tag_count": 0,
+      "new_tokens_this_run": 55526,
+      "elapsed_s_this_run": 1651.78,
+      "tok_per_sec": 33.62,
+      "sec_per_sample": 11.798
+    }
+  }
+}
