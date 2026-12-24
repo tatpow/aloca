@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ALOCA — Одностраничная заявка / питч для ФИИ РУДН</title>
+<style>
+  @page {
+    size: A4;
+    margin: 7.5mm 10mm 7.5mm 10mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+    font-size: 7.75pt;
+    line-height: 1.24;
+    color: #1f2933;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    border-bottom: 1.8px solid #243b53;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 11.8pt;
+    line-height: 1.16;
+    color: #102a43;
+    margin: 0 0 3px 0;
+    font-weight: 700;
+  }
+  .meta {
+    font-size: 7.4pt;
+    color: #486581;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h2 {
+    font-size: 8.5pt;
+    color: #243b53;
+    margin: 5.5px 0 2.5px 0;
+    font-weight: 700;
+    border-bottom: 1px solid #d9e2ec;
+    padding-bottom: 1px;
+  }
+  p {
+    margin: 0 0 3px 0;
+    text-align: left;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin: 5px 0 6px 0;
+  }
+  .kpi {
+    background: #f4f7fa;
+    border: 1px solid #d9e2ec;
+    border-radius: 3px;
+    padding: 3.5px 5.5px;
+  }
+  .kpi .val {
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #102a43;
+    line-height: 1.15;
+  }
+  .kpi .lbl {
+    font-size: 6.7pt;
+    color: #486581;
+    margin-top: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 3.5px 0;
+    font-size: 7.05pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 2px 3.5px;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child {
+    text-align: left;
+    white-space: normal;
+  }
+  th {
+    background: #eef2f6;
+    color: #102a43;
+    font-weight: 600;
+  }
+  tr.hl td {
+    background: #f8fafc;
+    font-weight: 600;
+  }
+  ul {
+    margin: 2px 0 3px 14px;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 2px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 5px;
+  }
+  .box {
+    background: #f8fafc;
+    border: 1px solid #d9e2ec;
+    border-left: 3px solid #334e68;
+    padding: 4px 6.5px;
+    border-radius: 2px;
+  }
+  .box h2 {
+    margin-top: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 2px;
+  }
+  .caption {
+    font-size: 6.65pt;
+    color: #627d98;
+    margin: 0 0 3px 0;
+    line-height: 1.2;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 6.95pt;
+    background: #eef2f6;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  footer {
+    margin-top: 6px;
+    padding-top: 3.5px;
+    border-top: 1px solid #d9e2ec;
+    font-size: 6.8pt;
+    color: #627d98;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ALOCA: модульные LoRA-адаптеры и нейросетевой роутинг для локальных LLM при жёстком бюджете VRAM</h1>
+  <div class="meta">
+    <span><strong>Автор:</strong> Вадим (tatpow), 1 курс, ФИИ РУДН им. Патриса Лумумбы</span>
+    <span><strong>Код и логи:</strong> github.com/tatpow/aloca (MIT)</span>
+    <span><strong>Статус:</strong> готовый прототип, 31 тест, 0 утечек данных</span>
+  </div>
+</header>
+
+<p>Проект проверяет прикладной исследовательский вопрос: на каких задачах и при каких ограничениях видеопамяти небольшая замороженная модель (<code>Qwen/Qwen3.5-4B</code>) с подключаемыми LoRA-адаптерами (по 123.9 МБ) и входным роутером с режимом отказа <code>k=0</code> превосходит более крупную монолитную модель того же семейства (<code>Qwen/Qwen3.5-9B</code>), и когда разделение на отдельные модули действительно выгоднее одного общего адаптера.</p>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="val">+41.2 п.п.</div>
+    <div class="lbl">4B-4bit + LoRA (6.07 ГБ) против 9B-4bit (10.30 ГБ) на BFCL-V4, p = 0.0</div>
+  </div>
+  <div class="kpi">
+    <div class="val">99.57%</div>
+    <div class="lbl">Точность нейророутера 2A (2.52 МБ, 0.10 мс на CPU), отказ k=0 на IFEval 97.5%</div>
+  </div>
+  <div class="kpi">
+    <div class="val">58.18% vs 58.24%</div>
+    <div class="lbl">Итог роутера 2A против идеального потолка Oracle B4 на 1 626 запросах</div>
+  </div>
+  <div class="kpi">
+    <div class="val">-20.5 п.п.</div>
+    <div class="lbl">Падение IFEval без режима k=0 при активном адаптере B4_Biomed</div>
+  </div>
+</div>
+
+<h2>1. Постановка эксперимента и контроль качества</h2>
+<p>Все замеры проведены локально на Windows 11 (NVIDIA RTX 5060 Ti 16 ГБ, 32 ГБ ОЗУ, NVMe SSD) при отключённом режиме рассуждений (<code>enable_thinking=False</code>, 0 тегов <code>&lt;think&gt;</code> во всех запусках). Использованы три непересекающихся по группам домена: Text-to-SQL (<code>BIRD-SQL</code>, <code>bird_dev_330</code>), вызов функций (<code>BFCL-V4</code>, <code>bfcl_single_turn_strat</code>, 556 задач) и биомедицина (<code>MedMCQA</code>, <code>biomed_mcqa_400</code>), а также два OOD-среза для проверки отказа <code>k=0</code>: <code>ifeval_200</code> и <code>mmlu_pro_140</code> (всего 1 626 тестовых запросов) и композитный срез <code>mixed_b</code> (120 задач). Проверка ответов полностью детерминирована (выполнение SQLite, Python AST и точное совпадение метки ответа). Автоматический аудит <code>anti_leakage_audit.json</code> подтверждает ноль пересечений схем БД, кластеров API и нормализованных вопросов между <code>train</code>, <code>route</code> и <code>test</code>. Значимость отличий оценивается точным двусторонним критерием МакНемара и 95% доверительными интервалами Вильсона.</p>
+
+<h2>2. Основные результаты</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Система и режим</th>
+      <th>VRAM alloc / файл</th>
+      <th>SQL (330)</th>
+      <th>Tools (556)</th>
+      <th>Biomed (400)</th>
+      <th>IFEval (200)</th>
+      <th>MMLU-Pro (140)</th>
+      <th>Итог (1 626)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>B0: Qwen3.5-4B (4-bit NF4, база)</td>
+      <td>5 943 МиБ / 0</td>
+      <td>33.94%</td>
+      <td>17.81%</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
+    <tr class="hl">
+      <td>B1: Qwen3.5-4B (4-bit) + 2-dom LoRA r=16</td>
+      <td>6 066 МиБ / 123.9 МБ</td>
+      <td>40.00%</td>
+      <td>76.26%</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>B0: Qwen3.5-4B (bf16, база)</td>
+      <td>13 883 МиБ* / 0</td>
+      <td>36.36%</td>
+      <td>31.29%</td>
+      <td>35.00%</td>
+      <td>70.00%</td>
+      <td>40.00%</td>
+      <td>38.75% (630)</td>
+    </tr>
+    <tr>
+      <td>B5: Qwen3.5-9B (4-bit NF4, монолит)</td>
+      <td>10 298 МиБ / 0</td>
+      <td>40.00%</td>
+      <td>35.07%</td>
+      <td>48.25%</td>
+      <td>74.00%</td>
+      <td>48.57%</td>
+      <td>45.26% (736)</td>
+    </tr>
+    <tr>
+      <td>B3a_3dom: TIES-SVD r=16 (склейка 3 доменов)</td>
+      <td>11 113 МиБ / 123.9 МБ</td>
+      <td>31.82%</td>
+      <td>73.20%</td>
+      <td>62.00%</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
+    <tr class="hl">
+      <td>B1_3dom: Universal LoRA r=16 (3 домена)</td>
+      <td>11 113 МиБ / 123.9 МБ</td>
+      <td>37.58%</td>
+      <td>74.10%</td>
+      <td>55.25%</td>
+      <td>66.50%</td>
+      <td>55.00%</td>
+      <td>59.47% (967)</td>
+    </tr>
+    <tr>
+      <td>Ур. 1: R1 TF-IDF (CPU, 1.04 мс) + B4</td>
+      <td>0 МиБ / 3×123.9 МБ</td>
+      <td>34.85%</td>
+      <td>49.28%</td>
+      <td>54.00%</td>
+      <td>52.00%</td>
+      <td>40.00%</td>
+      <td>47.05% (765)</td>
+    </tr>
+    <tr>
+      <td>Ур. 2B: BGE-small MLP (CPU, 95.6 мс) + B4</td>
+      <td>127 МБ RAM / 3×123.9</td>
+      <td>39.70%</td>
+      <td>71.04%</td>
+      <td>53.25%</td>
+      <td>69.50%</td>
+      <td>40.71%</td>
+      <td>57.50% (935)</td>
+    </tr>
+    <tr class="hl">
+      <td>Ур. 2A: Qwen Hidden MLP (τ=0.95, 0.10 мс)</td>
+      <td>2.52 МБ / 3×123.9 МБ</td>
+      <td>39.70%</td>
+      <td>72.48%</td>
+      <td>54.00%</td>
+      <td>70.00%</td>
+      <td>40.00%</td>
+      <td>58.18% (946)</td>
+    </tr>
+    <tr>
+      <td>Ур. 3: L3 Joint Closed (без k=0, 300 шагов)</td>
+      <td>5.06 МБ гейт / 3×123.9</td>
+      <td>37.58%</td>
+      <td>73.02%</td>
+      <td>56.50%</td>
+      <td>66.00%</td>
+      <td>54.29%</td>
+      <td>59.29% (964)</td>
+    </tr>
+    <tr>
+      <td>Ур. 3: L3 Joint OOD (с бинарной k=0 головой)</td>
+      <td>5.06 МБ гейт / 3×123.9</td>
+      <td>37.58%</td>
+      <td>73.02%</td>
+      <td>56.50%</td>
+      <td>68.50%</td>
+      <td>40.00%</td>
+      <td>58.36% (949)</td>
+    </tr>
+    <tr>
+      <td>Ур. 4: Oracle B4 (идеальный выбор + k=0)</td>
+      <td>3×123.9 МБ</td>
+      <td>39.70%</td>
+      <td>72.66%</td>
+      <td>54.00%</td>
+      <td>70.00%</td>
+      <td>40.00%</td>
+      <td>58.24% (947)</td>
+    </tr>
+  </tbody>
+</table>
+<p class="caption">*В ранних запусках B0 (bf16) и B4_SQL/Tools ещё не действовало ограничение MAX_BATCH_CHARS=14000. Версия Qwen3.5-9B в bf16 (~18.2 GiB) не помещается на GPU 16 ГБ. Роутеры всех уровней получали только текст пользовательского запроса <code>prompt</code> без <code>system_prompt</code>. Для B4_Biomed проверка по двум сидам дала 54.00% (seed=42) и 57.25% (seed=123), p = 0.154.</p>
+
+<p><strong>Задержки переключения адаптеров (NVMe SSD + RTX 5060 Ti, 15 замеров):</strong> холодная загрузка 123.9 МБ с SSD занимает <code>p50 = 113.9 мс</code> (<code>p95 = 135.4 мс</code>), тёплая подгрузка из RAM занимает <code>p50 = 76.5 мс</code>, выключение адаптера для <code>k=0</code> занимает <code>p50 = 28.4 мс</code>, а пиковый скачок VRAM во время hot-swap составляет <code>+1 945 МиБ</code> (с 8 154 до 10 099 МиБ).</p>
+
+<h2>3. Четыре эмпирических вывода</h2>
+<ul>
+  <li><strong>Выигрыш над крупным монолитом подтверждён.</strong> Даже в равной 4-битной квантизации (<code>4B-4bit + B1</code> против <code>9B-4bit</code>) малая модель с адаптером на 123.9 МБ экономит 4.1 ГБ VRAM, совпадает с 9B на SQL (40.00% vs 40.00%, p = 1.0) и превосходит её на Tool Use на 41.19 п.п. (p = 0.0). На 1 626 запросах системы 2A, L3 и B1_3dom опережают 9B-4bit на 12.9-14.2 п.п. (p = 0.0).</li>
+  <li><strong>Нейросетевой гейт поверх скрытых состояний закрывает задачу маршрутизации.</strong> Двухслойный MLP (<code>2A</code>, 2.52 МБ, 0.10 мс на CPU) использует внутренний вектор <code>h_mean</code> самой <code>Qwen3.5-4B</code> без второй модели и достигает 99.57% точности выбора (против 59.23% у TF-IDF и 96.19% у внешнего <code>BGE-small</code> на 127 МБ RAM и 95.6 мс), теряя относительно идеального Oracle B4 всего 1 пример из 1 626 (p = 0.50).</li>
+  <li><strong>Граница окупаемости модульности при K=3.</strong> На близких задачах (SQL + Tools) единая LoRA <code>r=16</code> показывает положительный перенос (75.18% против 72.66% у B4_Tools, p = 0.049), а на трёх доменах <code>B1_3dom</code> (59.47%) статистически не уступает 2A (58.18%, p = 0.196). Вместе с тем изоляция и <code>k=0</code> уже предотвращают два серьёзных сбоя: падение IFEval с 70.00% до 49.50% при постоянно включённом <code>B4_Biomed</code> и статистически значимое разрушение SQL при сжатой склейке <code>TIES-SVD</code> (31.82% против 39.70%, p = 0.0025).</li>
+  <li><strong>Отрицательный результат по совместному обучению без меток (L3).</strong> Гейт <code>ResidualCosineGate</code> с инициализацией K-means и балансировкой смещения удерживал ровное распределение во время обучения (<code>[1670, 1702, 1428]</code> на 4 800 примерах), однако на тесте направил все 1 746 запросов в один адаптер <code>exp_1</code>. В результате <code>L3_Joint_Closed</code> (59.29%) совпал по поведению с универсальной LoRA <code>B1_3dom</code> (59.47%, p = 0.887).</li>
+</ul>
+
+<div class="two-col">
+  <div class="box">
+    <h2>4. Что планируется дальше</h2>
+    <p>Текущая работа ограничена тремя доменами и одной видеокартой 16 ГБ (один полный прогон обучения занимает 1.5-2.5 часа). Для проверки границы, где единая Universal LoRA начинает системно уступать изолированным адаптерам, нужно расширить библиотеку до K = 6-10 далёких доменов (код, математика, право, русский текст, извлечение JSON, биомедицина) и повторить замеры минимум на 3 сидах с доверительными интервалами.</p>
+  </div>
+  <div class="box">
+    <h2>5. Запрос на научное руководство и ресурсы</h2>
+    <p>Ищу научного руководителя на ФИИ РУДН для развития работы в полноценную публикацию. Конкретные вопросы для обсуждения: доступ к вычислительным ресурсам (Суперкомпьютер РУДН) для серии K = 6-10; выбор площадки на 2027 год (тезисы МНПК РУДН 17-19 марта, дедлайн 31 января, затем <em>Discrete and Continuous Models</em> или TMLR); порядок оформления экспертного заключения (приказ № 485).</p>
+  </div>
+</div>
+
+<footer>
+  <span>Репозиторий: github.com/tatpow/aloca (локальные коммиты готовы к публикации)</span>
+  <span>Все цифры взяты напрямую из JSON-логов <code>results/</code> без ручных оценок</span>
+</footer>
+</body>
+</html>
