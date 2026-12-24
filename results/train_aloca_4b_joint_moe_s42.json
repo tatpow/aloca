@@ -1,0 +1,726 @@
+{
+  "_meta": {
+    "timestamp_utc": "2026-12-24T12:50:33.050246+00:00",
+    "python_version": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "git_commit": "8f356aa1c6ad7d8cfb3e17c6fdc914c9a54c315c",
+    "git_dirty": true,
+    "torch_version": "2.11.0+cu128",
+    "cuda_version": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "run_name": "aloca_4b_joint_moe_s42",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "num_experts": 3,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lr_lora": 0.0002,
+  "lr_gate": 0.0003,
+  "grad_accum": 16,
+  "max_seq_len": 2048,
+  "max_samples_per_domain": 1600,
+  "samples_kept": 4800,
+  "samples_skipped_format": 1031,
+  "samples_skipped_len": 655,
+  "seed": 42,
+  "steps_completed": 300,
+  "elapsed_s": 9207.48,
+  "global_expert_counts": [
+    1670,
+    1702,
+    1428
+  ],
+  "final_router_bias": [
+    3.2,
+    1.4,
+    4.0
+  ],
+  "expert_sizes_mb": {
+    "exp_0": 123.91,
+    "exp_1": 123.91,
+    "exp_2": 123.91
+  },
+  "gate_size_mb": 5.062,
+  "lora_params_total": 97394688,
+  "gate_params": 1326336,
+  "output_dir": "checkpoints\\aloca_4b_joint_moe_s42",
+  "vram": {
+    "peak_torch_allocated_mb": 11964.2,
+    "peak_torch_reserved_mb": 16348.0,
+    "process_nvml_end_mb": 0.0
+  },
+  "loss_history": [
+    {
+      "step": 1,
+      "loss": 1.2308,
+      "gate_grad_norm": 0.0,
+      "step_counts": [
+        7,
+        4,
+        5
+      ],
+      "global_counts": [
+        7,
+        4,
+        5
+      ],
+      "router_bias": [
+        -0.1,
+        0.1,
+        0.1
+      ],
+      "elapsed_s": 31.2
+    },
+    {
+      "step": 5,
+      "loss": 0.8394,
+      "gate_grad_norm": 0.1437,
+      "step_counts": [
+        7,
+        4,
+        5
+      ],
+      "global_counts": [
+        23,
+        28,
+        29
+      ],
+      "router_bias": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "elapsed_s": 162.4
+    },
+    {
+      "step": 10,
+      "loss": 1.1778,
+      "gate_grad_norm": 0.101,
+      "step_counts": [
+        4,
+        7,
+        5
+      ],
+      "global_counts": [
+        51,
+        53,
+        56
+      ],
+      "router_bias": [
+        0.2,
+        0.0,
+        0.0
+      ],
+      "elapsed_s": 322.6
+    },
+    {
+      "step": 20,
+      "loss": 1.0033,
+      "gate_grad_norm": 0.07656,
+      "step_counts": [
+        7,
+        5,
+        4
+      ],
+      "global_counts": [
+        87,
+        167,
+        66
+      ],
+      "router_bias": [
+        0.4,
+        -0.6,
+        1.0
+      ],
+      "elapsed_s": 637.6
+    },
+    {
+      "step": 30,
+      "loss": 0.576,
+      "gate_grad_norm": 0.04381,
+      "step_counts": [
+        8,
+        4,
+        4
+      ],
+      "global_counts": [
+        152,
+        219,
+        109
+      ],
+      "router_bias": [
+        0.2,
+        -0.2,
+        1.4
+      ],
+      "elapsed_s": 943.8
+    },
+    {
+      "step": 40,
+      "loss": 0.9322,
+      "gate_grad_norm": 0.02272,
+      "step_counts": [
+        6,
+        6,
+        4
+      ],
+      "global_counts": [
+        199,
+        276,
+        165
+      ],
+      "router_bias": [
+        0.2,
+        -0.2,
+        1.6
+      ],
+      "elapsed_s": 1227.5
+    },
+    {
+      "step": 50,
+      "loss": 1.0818,
+      "gate_grad_norm": 0.01976,
+      "step_counts": [
+        4,
+        9,
+        3
+      ],
+      "global_counts": [
+        247,
+        340,
+        213
+      ],
+      "router_bias": [
+        0.2,
+        -0.4,
+        1.6
+      ],
+      "elapsed_s": 1511.4
+    },
+    {
+      "step": 60,
+      "loss": 0.9495,
+      "gate_grad_norm": 0.04216,
+      "step_counts": [
+        4,
+        4,
+        8
+      ],
+      "global_counts": [
+        295,
+        392,
+        273
+      ],
+      "router_bias": [
+        0.6,
+        -0.2,
+        1.8
+      ],
+      "elapsed_s": 1758.9
+    },
+    {
+      "step": 70,
+      "loss": 0.8846,
+      "gate_grad_norm": 0.01389,
+      "step_counts": [
+        3,
+        7,
+        6
+      ],
+      "global_counts": [
+        352,
+        445,
+        323
+      ],
+      "router_bias": [
+        0.6,
+        -0.0,
+        2.0
+      ],
+      "elapsed_s": 2011.1
+    },
+    {
+      "step": 80,
+      "loss": 1.0123,
+      "gate_grad_norm": 0.01686,
+      "step_counts": [
+        6,
+        9,
+        1
+      ],
+      "global_counts": [
+        405,
+        501,
+        374
+      ],
+      "router_bias": [
+        0.8,
+        0.2,
+        2.2
+      ],
+      "elapsed_s": 2299.5
+    },
+    {
+      "step": 90,
+      "loss": 0.9762,
+      "gate_grad_norm": 0.0388,
+      "step_counts": [
+        1,
+        6,
+        9
+      ],
+      "global_counts": [
+        446,
+        559,
+        435
+      ],
+      "router_bias": [
+        1.2,
+        0.2,
+        2.4
+      ],
+      "elapsed_s": 2585.4
+    },
+    {
+      "step": 100,
+      "loss": 0.721,
+      "gate_grad_norm": 0.03346,
+      "step_counts": [
+        6,
+        2,
+        8
+      ],
+      "global_counts": [
+        499,
+        601,
+        500
+      ],
+      "router_bias": [
+        1.2,
+        0.4,
+        2.4
+      ],
+      "elapsed_s": 2885.5
+    },
+    {
+      "step": 110,
+      "loss": 1.0805,
+      "gate_grad_norm": 0.03363,
+      "step_counts": [
+        5,
+        2,
+        9
+      ],
+      "global_counts": [
+        548,
+        663,
+        549
+      ],
+      "router_bias": [
+        1.4,
+        0.4,
+        2.4
+      ],
+      "elapsed_s": 3152.2
+    },
+    {
+      "step": 120,
+      "loss": 0.3666,
+      "gate_grad_norm": 0.02107,
+      "step_counts": [
+        6,
+        8,
+        2
+      ],
+      "global_counts": [
+        612,
+        718,
+        590
+      ],
+      "router_bias": [
+        1.2,
+        0.4,
+        2.6
+      ],
+      "elapsed_s": 3440.5
+    },
+    {
+      "step": 130,
+      "loss": 0.7902,
+      "gate_grad_norm": 0.02622,
+      "step_counts": [
+        6,
+        7,
+        3
+      ],
+      "global_counts": [
+        663,
+        779,
+        638
+      ],
+      "router_bias": [
+        1.4,
+        0.2,
+        2.6
+      ],
+      "elapsed_s": 3739.0
+    },
+    {
+      "step": 140,
+      "loss": 0.4695,
+      "gate_grad_norm": 0.02069,
+      "step_counts": [
+        4,
+        4,
+        8
+      ],
+      "global_counts": [
+        722,
+        826,
+        692
+      ],
+      "router_bias": [
+        1.6,
+        0.2,
+        2.6
+      ],
+      "elapsed_s": 4030.6
+    },
+    {
+      "step": 150,
+      "loss": 0.7853,
+      "gate_grad_norm": 0.01164,
+      "step_counts": [
+        4,
+        9,
+        3
+      ],
+      "global_counts": [
+        768,
+        888,
+        744
+      ],
+      "router_bias": [
+        2.0,
+        0.2,
+        2.8
+      ],
+      "elapsed_s": 4322.7
+    },
+    {
+      "step": 160,
+      "loss": 0.7266,
+      "gate_grad_norm": 0.0394,
+      "step_counts": [
+        6,
+        9,
+        1
+      ],
+      "global_counts": [
+        835,
+        935,
+        790
+      ],
+      "router_bias": [
+        2.0,
+        0.4,
+        3.0
+      ],
+      "elapsed_s": 4603.5
+    },
+    {
+      "step": 170,
+      "loss": 0.8777,
+      "gate_grad_norm": 0.01845,
+      "step_counts": [
+        9,
+        4,
+        3
+      ],
+      "global_counts": [
+        892,
+        995,
+        833
+      ],
+      "router_bias": [
+        2.2,
+        0.6,
+        3.2
+      ],
+      "elapsed_s": 4898.8
+    },
+    {
+      "step": 180,
+      "loss": 0.8203,
+      "gate_grad_norm": 0.05935,
+      "step_counts": [
+        1,
+        11,
+        4
+      ],
+      "global_counts": [
+        929,
+        1064,
+        887
+      ],
+      "router_bias": [
+        2.4,
+        0.4,
+        3.2
+      ],
+      "elapsed_s": 5190.9
+    },
+    {
+      "step": 190,
+      "loss": 0.704,
+      "gate_grad_norm": 0.01289,
+      "step_counts": [
+        5,
+        5,
+        6
+      ],
+      "global_counts": [
+        983,
+        1114,
+        943
+      ],
+      "router_bias": [
+        2.4,
+        0.8,
+        3.2
+      ],
+      "elapsed_s": 5469.3
+    },
+    {
+      "step": 200,
+      "loss": 0.6957,
+      "gate_grad_norm": 0.02428,
+      "step_counts": [
+        1,
+        6,
+        9
+      ],
+      "global_counts": [
+        1036,
+        1172,
+        992
+      ],
+      "router_bias": [
+        2.4,
+        0.6,
+        3.2
+      ],
+      "elapsed_s": 5728.8
+    },
+    {
+      "step": 210,
+      "loss": 0.6736,
+      "gate_grad_norm": 0.00912,
+      "step_counts": [
+        2,
+        5,
+        9
+      ],
+      "global_counts": [
+        1098,
+        1223,
+        1039
+      ],
+      "router_bias": [
+        2.4,
+        1.0,
+        3.4
+      ],
+      "elapsed_s": 6004.3
+    },
+    {
+      "step": 220,
+      "loss": 1.0303,
+      "gate_grad_norm": 0.0055,
+      "step_counts": [
+        3,
+        12,
+        1
+      ],
+      "global_counts": [
+        1139,
+        1290,
+        1091
+      ],
+      "router_bias": [
+        2.8,
+        1.0,
+        3.6
+      ],
+      "elapsed_s": 6796.1
+    },
+    {
+      "step": 230,
+      "loss": 0.7066,
+      "gate_grad_norm": 0.02568,
+      "step_counts": [
+        2,
+        5,
+        9
+      ],
+      "global_counts": [
+        1190,
+        1346,
+        1144
+      ],
+      "router_bias": [
+        2.8,
+        1.0,
+        3.6
+      ],
+      "elapsed_s": 7095.9
+    },
+    {
+      "step": 240,
+      "loss": 0.7617,
+      "gate_grad_norm": 0.02746,
+      "step_counts": [
+        6,
+        8,
+        2
+      ],
+      "global_counts": [
+        1243,
+        1402,
+        1195
+      ],
+      "router_bias": [
+        2.8,
+        1.0,
+        3.8
+      ],
+      "elapsed_s": 7399.8
+    },
+    {
+      "step": 250,
+      "loss": 0.5883,
+      "gate_grad_norm": 0.01892,
+      "step_counts": [
+        7,
+        6,
+        3
+      ],
+      "global_counts": [
+        1298,
+        1459,
+        1243
+      ],
+      "router_bias": [
+        3.0,
+        1.2,
+        4.0
+      ],
+      "elapsed_s": 7713.6
+    },
+    {
+      "step": 260,
+      "loss": 0.583,
+      "gate_grad_norm": 0.02748,
+      "step_counts": [
+        2,
+        7,
+        7
+      ],
+      "global_counts": [
+        1359,
+        1504,
+        1297
+      ],
+      "router_bias": [
+        3.2,
+        1.2,
+        3.9
+      ],
+      "elapsed_s": 8045.7
+    },
+    {
+      "step": 270,
+      "loss": 0.7761,
+      "gate_grad_norm": 0.01013,
+      "step_counts": [
+        3,
+        4,
+        9
+      ],
+      "global_counts": [
+        1431,
+        1544,
+        1345
+      ],
+      "router_bias": [
+        3.2,
+        1.4,
+        3.9
+      ],
+      "elapsed_s": 8327.6
+    },
+    {
+      "step": 280,
+      "loss": 0.6949,
+      "gate_grad_norm": 0.03166,
+      "step_counts": [
+        3,
+        12,
+        1
+      ],
+      "global_counts": [
+        1502,
+        1597,
+        1381
+      ],
+      "router_bias": [
+        3.2,
+        1.2,
+        4.0
+      ],
+      "elapsed_s": 8629.5
+    },
+    {
+      "step": 290,
+      "loss": 0.4403,
+      "gate_grad_norm": 0.04814,
+      "step_counts": [
+        16,
+        0,
+        0
+      ],
+      "global_counts": [
+        1582,
+        1640,
+        1418
+      ],
+      "router_bias": [
+        3.2,
+        1.4,
+        4.0
+      ],
+      "elapsed_s": 8933.4
+    },
+    {
+      "step": 300,
+      "loss": 0.7091,
+      "gate_grad_norm": 0.01288,
+      "step_counts": [
+        15,
+        1,
+        0
+      ],
+      "global_counts": [
+        1670,
+        1702,
+        1428
+      ],
+      "router_bias": [
+        3.2,
+        1.4,
+        4.0
+      ],
+      "elapsed_s": 9207.4
+    }
+  ]
+}
